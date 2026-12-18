@@ -1,0 +1,1963 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contabilizador de Atividades Complementares (SEI) — Engenharia de Minas | UNIFAL-MG</title>
+  <style>
+    /* ==========================================================================
+       ENGENHARIA DE MINAS UNIFAL-MG — CONTABILIZADOR DE AC (PDF ÚNICO / SEI)
+       ========================================================================== */
+    :root {
+      --ac-primary: #2980B9;
+      --ac-primary-dark: #1f6391;
+      --ac-primary-deep: #154360;
+      --ac-primary-soft: #ebf5fb;
+      --ac-primary-border: #aed6f1;
+      --ac-accent: #dd9933;
+      --ac-accent-soft: #fef9e7;
+      --ac-heading: #0f172a;
+      --ac-text: #334155;
+      --ac-muted: #64748b;
+      --ac-border: #e2e8f0;
+      --ac-bg: #f4f7fa;
+      --ac-surface: #ffffff;
+      --ac-surface-alt: #f8fafc;
+      --ac-ok-bg: #eafaf1;
+      --ac-ok-fg: #1e7e45;
+      --ac-ok-bd: #a9dfbf;
+      --ac-warn-bg: #fef9e7;
+      --ac-warn-fg: #8a6d0a;
+      --ac-warn-bd: #f7dc6f;
+      --ac-err-bg: #fdedec;
+      --ac-err-fg: #922b21;
+      --ac-err-bd: #f5b7b1;
+      --ac-radius: 14px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--ac-bg);
+      color: var(--ac-text);
+      font-family: 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .unifal-ac-app {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    /* --- TOPO INSTITUCIONAL (NÃO FIXO) --- */
+    .unifal-ac-topbar {
+      background: linear-gradient(135deg, var(--ac-primary-dark) 0%, var(--ac-primary) 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 22px 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(41, 128, 185, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .unifal-ac-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .unifal-ac-home-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #ffffff;
+      text-decoration: none;
+      flex-shrink: 0;
+      transition: background-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .unifal-ac-home-link:hover {
+      background: rgba(255, 255, 255, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .unifal-ac-topbar h1 {
+      margin: 0;
+      font-size: clamp(1.22rem, 2.4vw, 1.55rem);
+      font-weight: 800;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+
+    .unifal-ac-topbar p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .unifal-ac-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* --- AVISO DE PRIVACIDADE --- */
+    .unifal-ac-notice {
+      background: var(--ac-primary-soft);
+      border: 1px solid var(--ac-primary-border);
+      border-left: 5px solid var(--ac-primary);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      color: var(--ac-heading);
+      font-size: 0.93rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .unifal-ac-notice-icon {
+      color: var(--ac-primary);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .unifal-ac-notice p {
+      margin: 0;
+    }
+
+    /* --- CARDS --- */
+    .unifal-ac-card {
+      background: var(--ac-surface);
+      border: 1px solid var(--ac-border);
+      border-radius: var(--ac-radius);
+      padding: 22px 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .unifal-ac-card-accent {
+      border-top: 4px solid var(--ac-primary);
+    }
+
+    .unifal-ac-step-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 16px;
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--ac-heading);
+    }
+
+    .unifal-ac-step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--ac-primary-soft);
+      color: var(--ac-primary-dark);
+      font-size: 0.9rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* --- FORMULÁRIO DE IDENTIFICAÇÃO --- */
+    .unifal-ac-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .unifal-ac-field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ac-heading);
+      margin-bottom: 5px;
+    }
+
+    .unifal-ac-field input[type="text"],
+    .unifal-ac-table select,
+    .unifal-ac-table input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: var(--ac-surface);
+      color: var(--ac-heading);
+      font-family: inherit;
+      font-size: 0.94rem;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .unifal-ac-field input[type="text"]:focus,
+    .unifal-ac-table select:focus,
+    .unifal-ac-table input[type="number"]:focus {
+      outline: none;
+      border-color: var(--ac-primary);
+      box-shadow: 0 0 0 3px rgba(41, 128, 185, 0.18);
+    }
+
+    /* --- ZONA DE DEPÓSITO PDF --- */
+    .unifal-ac-dropzone {
+      position: relative;
+      border: 2.5px dashed var(--ac-primary-border);
+      background: var(--ac-surface-alt);
+      border-radius: var(--ac-radius);
+      padding: 30px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.15s ease;
+      user-select: none;
+    }
+
+    .unifal-ac-dropzone:hover,
+    .unifal-ac-dropzone.is-dragover {
+      border-color: var(--ac-primary);
+      background: var(--ac-primary-soft);
+    }
+
+    .unifal-ac-dropzone.is-dragover {
+      transform: scale(1.005);
+      box-shadow: 0 0 0 4px rgba(41, 128, 185, 0.14);
+    }
+
+    .unifal-ac-dropzone-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--ac-primary-soft);
+      color: var(--ac-primary);
+      margin-bottom: 10px;
+    }
+
+    .unifal-ac-dropzone-title {
+      display: block;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--ac-heading);
+      margin-bottom: 4px;
+    }
+
+    .unifal-ac-dropzone-sub {
+      display: block;
+      font-size: 0.86rem;
+      color: var(--ac-muted);
+    }
+
+    .unifal-ac-dropzone-btns {
+      margin-top: 14px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .unifal-ac-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .unifal-ac-status {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--ac-primary-dark);
+    }
+
+    .unifal-ac-ocr-opt {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.84rem;
+      color: var(--ac-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .unifal-ac-ocr-opt input {
+      accent-color: var(--ac-primary);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    /* --- BARRA DE PROGRESSO + CONTADOR DE TEMPO --- */
+    .unifal-ac-progress-wrap {
+      display: none;
+      margin-top: 14px;
+      background: var(--ac-surface-alt);
+      border: 1px solid var(--ac-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .unifal-ac-progress-wrap.is-visible {
+      display: block;
+    }
+
+    .unifal-ac-progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ac-primary-dark);
+      margin-bottom: 7px;
+    }
+
+    .unifal-ac-progress-track {
+      width: 100%;
+      height: 11px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .unifal-ac-progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--ac-primary), var(--ac-accent));
+      transition: width 0.2s ease;
+    }
+
+    /* --- RESUMO --- */
+    .unifal-ac-summary {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .unifal-ac-kpi {
+      background: var(--ac-surface-alt);
+      border: 1px solid var(--ac-border);
+      border-top: 4px solid var(--ac-primary);
+      border-radius: 10px;
+      padding: 11px 13px;
+    }
+
+    .unifal-ac-kpi.is-accent {
+      border-top-color: var(--ac-accent);
+      background: #fffdf7;
+    }
+
+    .unifal-ac-kpi.is-ok {
+      border-top-color: #27ae60;
+      background: var(--ac-ok-bg);
+    }
+
+    .unifal-ac-kpi-label {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ac-muted);
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .unifal-ac-kpi-value {
+      display: block;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--ac-heading);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* --- TABELA DE CONFERÊNCIA --- */
+    .unifal-ac-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--ac-border);
+      border-radius: 12px;
+    }
+
+    .unifal-ac-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+    }
+
+    .unifal-ac-table th {
+      background: var(--ac-primary);
+      color: #ffffff;
+      padding: 10px 9px;
+      text-align: left;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .unifal-ac-table td {
+      padding: 9px;
+      border-top: 1px solid var(--ac-border);
+      vertical-align: top;
+    }
+
+    .unifal-ac-table tr.is-low td {
+      background: var(--ac-warn-bg);
+    }
+
+    .unifal-ac-table tr.is-excluded td {
+      opacity: 0.55;
+      background: #f8fafc;
+    }
+
+    .unifal-ac-table select {
+      padding: 7px 8px;
+      font-size: 0.84rem;
+      min-width: 240px;
+    }
+
+    .unifal-ac-table input[type="number"] {
+      padding: 7px 8px;
+      font-size: 0.86rem;
+      width: 82px;
+      text-align: right;
+    }
+
+    .unifal-ac-table input.is-missing {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+
+    .unifal-ac-file-meta {
+      display: block;
+      font-size: 0.77rem;
+      color: var(--ac-muted);
+      margin-top: 3px;
+      line-height: 1.35;
+    }
+
+    .unifal-ac-tag {
+      display: inline-block;
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-top: 4px;
+      margin-right: 4px;
+    }
+
+    .unifal-ac-tag-warn { background: #fde68a; color: #78350f; }
+    .unifal-ac-tag-ocr { background: #dbeafe; color: #1e40af; }
+    .unifal-ac-tag-dup { background: var(--ac-err-bg); color: var(--ac-err-fg); }
+
+    .unifal-ac-num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      font-weight: 700;
+      color: var(--ac-heading);
+    }
+
+    .unifal-ac-empty {
+      text-align: center;
+      padding: 28px 14px !important;
+      color: var(--ac-muted);
+    }
+
+    /* --- BOTÕES --- */
+    .unifal-ac-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--ac-primary);
+      background: var(--ac-primary);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .unifal-ac-btn:hover:not(:disabled) {
+      background: var(--ac-primary-dark);
+      border-color: var(--ac-primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .unifal-ac-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .unifal-ac-btn-secondary {
+      background: var(--ac-primary-soft);
+      color: var(--ac-primary-dark);
+      border-color: var(--ac-primary-border);
+    }
+
+    .unifal-ac-btn-secondary:hover:not(:disabled) {
+      background: #d6eaf8;
+      border-color: var(--ac-primary);
+    }
+
+    .unifal-ac-btn-danger {
+      background: #ffffff;
+      color: #b91c1c;
+      border-color: #fecaca;
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .unifal-ac-btn-danger:hover:not(:disabled) {
+      background: #fef2f2;
+      border-color: #ef4444;
+    }
+
+    /* --- AÇÕES FINAIS --- */
+    .unifal-ac-confirm-box {
+      background: var(--ac-surface-alt);
+      border: 1px solid var(--ac-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .unifal-ac-confirm-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 0.93rem;
+      font-weight: 600;
+      color: var(--ac-heading);
+      user-select: none;
+      max-width: 620px;
+    }
+
+    .unifal-ac-confirm-label input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--ac-primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .unifal-ac-export-hint {
+      width: 100%;
+      font-size: 0.82rem;
+      color: var(--ac-muted);
+      margin-top: 4px;
+    }
+
+    /* --- PRÉVIA DO APÊNDICE B --- */
+    .unifal-ac-details {
+      margin-top: 4px;
+    }
+
+    .unifal-ac-details summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: var(--ac-primary-dark);
+      font-size: 0.96rem;
+      padding: 4px 0;
+      user-select: none;
+    }
+
+    .unifal-ac-apb-group {
+      margin-top: 14px;
+    }
+
+    .unifal-ac-apb-group h3 {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+      color: var(--ac-primary-deep);
+    }
+
+    .unifal-ac-apb-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+    }
+
+    .unifal-ac-apb-table th,
+    .unifal-ac-apb-table td {
+      border: 1px solid var(--ac-border);
+      padding: 6px 8px;
+      text-align: left;
+    }
+
+    .unifal-ac-apb-table th {
+      background: var(--ac-primary-soft);
+      color: var(--ac-primary-deep);
+      font-weight: 700;
+    }
+
+    .unifal-ac-apb-table tr.has-score td {
+      background: #f0f9ff;
+      font-weight: 600;
+    }
+
+    .unifal-ac-footer-note {
+      font-size: 0.82rem;
+      color: var(--ac-muted);
+      text-align: center;
+      margin-top: 24px;
+    }
+
+    @media (max-width: 720px) {
+      .unifal-ac-grid-2 { grid-template-columns: 1fr; }
+      .unifal-ac-card { padding: 16px; }
+      .unifal-ac-topbar { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="unifal-ac-app" id="unifal-ac-app">
+
+  <!-- TOPO INSTITUCIONAL -->
+  <header class="unifal-ac-topbar">
+    <div class="unifal-ac-topbar-left">
+      <a href="https://www.unifal-mg.edu.br/engenhariademinas" class="unifal-ac-home-link" title="Portal Engenharia de Minas — UNIFAL-MG" aria-label="Voltar para o Portal de Engenharia de Minas da UNIFAL-MG">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        </svg>
+      </a>
+      <div>
+        <h1>Contabilizador de Atividades Complementares</h1>
+        <p>Bacharelado em Engenharia de Minas · UNIFAL-MG · Resolução CCEM nº 1/2023</p>
+      </div>
+    </div>
+    <span class="unifal-ac-badge">Pacote PDF pronto para o SEI</span>
+  </header>
+
+  <!-- AVISO DE PRIVACIDADE -->
+  <div class="unifal-ac-notice" role="note" aria-label="Aviso de privacidade e processamento local">
+    <svg class="unifal-ac-notice-icon" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+      <path d="M9 12l2 2 4-4"></path>
+    </svg>
+    <p>
+      <strong>Privacidade e caráter preliminar:</strong> a leitura dos certificados em PDF, a classificação pelo
+      Apêndice B e a montagem do arquivo PDF único para protocolo no SEI ocorrem <strong>100% localmente no seu
+      navegador</strong>. Nenhum documento ou dado pessoal é enviado a servidores externos. Confira sempre os
+      valores extraídos; a validação oficial compete à Comissão de Atividades Complementares.
+    </p>
+  </div>
+
+  <!-- ETAPA 1: IDENTIFICAÇÃO E ENVIO DE PDFS -->
+  <section class="unifal-ac-card unifal-ac-card-accent" aria-label="Identificação do discente e depósito de certificados">
+    <h2 class="unifal-ac-step-heading">
+      <span class="unifal-ac-step-num">1</span>
+      Identificação do discente e depósito dos certificados (somente PDF)
+    </h2>
+
+    <div class="unifal-ac-grid-2">
+      <div class="unifal-ac-field">
+        <label for="ac-nome">Nome completo *</label>
+        <input type="text" id="ac-nome" placeholder="Ex.: Maria Clara de Oliveira" autocomplete="name">
+      </div>
+      <div class="unifal-ac-field">
+        <label for="ac-matricula">Número de matrícula *</label>
+        <input type="text" id="ac-matricula" placeholder="Ex.: 2023.1.00000.0">
+      </div>
+    </div>
+
+    <div id="ac-dropzone" class="unifal-ac-dropzone" role="button" tabindex="0" aria-label="Arraste arquivos PDF ou clique para selecionar">
+      <div class="unifal-ac-dropzone-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+      </div>
+      <span class="unifal-ac-dropzone-title">Arraste e solte seus certificados em PDF aqui</span>
+      <span class="unifal-ac-dropzone-sub">Somente arquivos <strong>.pdf</strong> são aceitos (você pode arrastar arquivos soltos ou uma pasta inteira)</span>
+      <div class="unifal-ac-dropzone-btns">
+        <button type="button" id="ac-btn-select-files" class="unifal-ac-btn">Selecionar PDFs</button>
+        <button type="button" id="ac-btn-select-folder" class="unifal-ac-btn unifal-ac-btn-secondary">Selecionar pasta</button>
+      </div>
+    </div>
+
+    <input type="file" id="ac-file-input" accept=".pdf,application/pdf" multiple hidden>
+    <input type="file" id="ac-folder-input" webkitdirectory multiple hidden>
+
+    <div class="unifal-ac-status-row">
+      <div id="ac-status" class="unifal-ac-status">Aguardando envio dos certificados em PDF.</div>
+      <label class="unifal-ac-ocr-opt" for="ac-enable-ocr" title="Lê PDFs escaneados como imagem usando OCR no navegador (requer internet na 1ª vez)">
+        <input type="checkbox" id="ac-enable-ocr" checked>
+        <span>Ativar OCR automático para PDFs escaneados</span>
+      </label>
+    </div>
+
+    <div id="ac-progress-wrap" class="unifal-ac-progress-wrap" aria-live="polite">
+      <div class="unifal-ac-progress-top">
+        <span id="ac-progress-label">Processando...</span>
+        <span id="ac-progress-timer">0% · 0.0s</span>
+      </div>
+      <div class="unifal-ac-progress-track">
+        <div id="ac-progress-bar" class="unifal-ac-progress-bar"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ETAPA 2: CONFERÊNCIA E GERAÇÃO DO PDF ÚNICO -->
+  <section class="unifal-ac-card" aria-label="Conferência da classificação e exportação para o SEI">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+      <h2 class="unifal-ac-step-heading" style="margin:0;">
+        <span class="unifal-ac-step-num">2</span>
+        Conferência da classificação e exportação do PDF único (SEI)
+      </h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="ac-btn-recalc" class="unifal-ac-btn unifal-ac-btn-secondary" disabled>Recalcular</button>
+        <button type="button" id="ac-btn-clear" class="unifal-ac-btn unifal-ac-btn-danger" disabled>Limpar lista</button>
+      </div>
+    </div>
+
+    <div id="ac-summary" class="unifal-ac-summary">
+      <div class="unifal-ac-kpi"><span class="unifal-ac-kpi-label">Grupo 1</span><span class="unifal-ac-kpi-value" id="kpi-g1">0,0 h</span></div>
+      <div class="unifal-ac-kpi"><span class="unifal-ac-kpi-label">Grupo 2</span><span class="unifal-ac-kpi-value" id="kpi-g2">0,0 h</span></div>
+      <div class="unifal-ac-kpi"><span class="unifal-ac-kpi-label">Grupo 3</span><span class="unifal-ac-kpi-value" id="kpi-g3">0,0 h</span></div>
+      <div class="unifal-ac-kpi is-ok"><span class="unifal-ac-kpi-label">Total Geral</span><span class="unifal-ac-kpi-value" id="kpi-total">0,0 h</span></div>
+      <div class="unifal-ac-kpi is-accent"><span class="unifal-ac-kpi-label">PDFs incluídos</span><span class="unifal-ac-kpi-value" id="kpi-docs">0</span></div>
+    </div>
+
+    <div class="unifal-ac-table-wrap">
+      <table class="unifal-ac-table" id="ac-table">
+        <thead>
+          <tr>
+            <th>Arquivo PDF</th>
+            <th>Enquadramento (Apêndice B)</th>
+            <th>Base (CH / Qtd)</th>
+            <th>Fator</th>
+            <th style="text-align:center;">Incluir</th>
+            <th class="unifal-ac-num">Pontuação (h)</th>
+            <th>Ação</th>
+          </tr>
+        </thead>
+        <tbody id="ac-tbody">
+          <tr>
+            <td colspan="7" class="unifal-ac-empty">Nenhum certificado PDF carregado ainda. Envie seus arquivos na Etapa 1.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="unifal-ac-confirm-box">
+      <label class="unifal-ac-confirm-label" for="ac-confirm-class">
+        <input type="checkbox" id="ac-confirm-class" disabled>
+        <span>
+          Declaro que conferi os certificados acima (incluindo eventuais linhas destacadas em amarelo) e considero
+          correta a classificação das atividades e as horas/quantidades informadas.
+        </span>
+      </label>
+
+      <button type="button" id="ac-export-pdf" class="unifal-ac-btn" disabled>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        Exportar PDF único para o SEI
+      </button>
+
+      <div id="ac-export-hint" class="unifal-ac-export-hint">
+        Para habilitar a exportação: preencha nome e matrícula, adicione ao menos 1 certificado em PDF e marque a confirmação acima.
+      </div>
+    </div>
+  </section>
+
+  <!-- ETAPA 3: PRÉVIA DO APÊNDICE B -->
+  <section class="unifal-ac-card" aria-label="Prévia da Tabela do Apêndice B">
+    <details class="unifal-ac-details" open>
+      <summary>Prévia da Tabela de Pontuação preenchida (Apêndice B — Resolução CCEM nº 1/2023)</summary>
+      <div id="ac-apb-preview"></div>
+    </details>
+  </section>
+
+  <p class="unifal-ac-footer-note">
+    Referência normativa: Resolução CCEM nº 1/2023 (Apêndices A e B) — Engenharia de Minas / UNIFAL-MG.
+    O PDF gerado reúne o Formulário de Requisição (Apêndice A), a Tabela de Pontuação (Apêndice B) e os certificados anexados com páginas divisórias numeradas.
+  </p>
+
+</div>
+
+<!-- Bibliotecas client-side (CDN) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+
+<script>
+(function () {
+  'use strict';
+
+  // =========================================================================
+  // 1. REGRAS OFICIAIS — APÊNDICE B (RESOLUÇÃO CCEM Nº 1/2023 - ENG. DE MINAS)
+  // =========================================================================
+  var GROUPS = {
+    1: 'Grupo 1 - Atividades de Formação Social, Humana e Cultural',
+    2: 'Grupo 2 - Atividades de Cunho Comunitário e de Interesse Coletivo',
+    3: 'Grupo 3 - Atividades de Formação Acadêmica e Profissional'
+  };
+
+  var RULES = [
+    // GRUPO 1
+    { id: 'G1-I',   g: 1, roman: 'I',   desc: 'Participação em atividades esportivas.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',                  unitHint: 'h (CH)',     t: [/jogos universitarios|\bjums?\b|\bjuma\b|competicao esportiva|campeonato|torneio|atletic|esportiv/], n: [] },
+    { id: 'G1-II',  g: 1, roman: 'II',  desc: 'Participação com aproveitamento em cursos de outros idiomas.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',                  unitHint: 'h (CH)',     t: [/\b(ingles|espanhol|frances|alemao|italiano|japones|mandarim|libras)\b|curso de idioma|lingua estrangeira/], n: [] },
+    { id: 'G1-III', g: 1, roman: 'III', desc: 'Atuação em atividades artísticas e culturais, tais como: música, teatro, coral, radioamadorismo e outras.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',                  unitHint: 'h (CH)',     t: [/\bmusica\b|teatro|\bcoral\b|radioamador|\bdanca\b|orquestra|artes (cenicas|visuais)|violao|\bcanto\b|atividade cultural|atividade artistica/], n: [] },
+    { id: 'G1-IV',  g: 1, roman: 'IV',  desc: 'Participação efetiva na organização de exposições ou seminários de caráter artístico ou cultural.', mode: 'unit', hours: 20,   fLabel: '20 h / participação',     unitHint: 'part.',      t: [/organizacao|organizador|comissao organizadora/, /artistic|cultural/], n: [] },
+    { id: 'G1-V',   g: 1, roman: 'V',   desc: 'Participação como expositor em eventos de caráter artístico ou cultural.', mode: 'unit', hours: 10,   fLabel: '10 h / participação',     unitHint: 'part.',      t: [/expositor|expos(to|ta|icao)|exibiu/, /artistic|cultural/], n: [] },
+
+    // GRUPO 2
+    { id: 'G2-I',   g: 2, roman: 'I',   desc: 'Participação efetiva em Diretórios ou Centros Acadêmicos e Entidades de Classe.', mode: 'sem',  hours: 25,   fLabel: '25 h / semestre',         unitHint: 'sem.',       t: [/centro academico|diretorio academico|diretorio central|entidade de classe|\bcaem\b|\bdce\b/], n: [/externo/] },
+    { id: 'G2-II',  g: 2, roman: 'II',  desc: 'Participação efetiva em Conselhos e Colegiados internos da UNIFAL-MG.', mode: 'sem',  hours: 25,   fLabel: '25 h / semestre',         unitHint: 'sem.',       t: [/(conselho|colegiado|congregacao|camara|nde|cepe|consuni)|representante (discente|estudantil)|representacao (discente|estudantil)/], n: [/externo/] },
+    { id: 'G2-III', g: 2, roman: 'III', desc: 'Participação efetiva em Diretórios, Entidades de Classe, Conselhos e Colegiados externos à UNIFAL-MG, partidos políticos, movimentos sociais, ONGs, entre outros.', mode: 'sem',  hours: 25,   fLabel: '25 h / semestre',         unitHint: 'sem.',       t: [/\bongs?\b|organizacao nao[- ]governamental|movimento social|partido politico|(conselho|colegiado|entidade de classe).*extern/], n: [] },
+    { id: 'G2-IV',  g: 2, roman: 'IV',  desc: 'Participação efetiva em serviço voluntário como estabelecido na Lei Federal 9.608/1998.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',                  unitHint: 'h (CH)',     t: [/9\.?608|servico voluntario|trabalho voluntario|voluntari/], n: [/pta|tutorial|reforco|cursinho|extensao/] },
+    { id: 'G2-V',   g: 2, roman: 'V',   desc: 'Participação em atividades beneficentes.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',                  unitHint: 'h (CH)',     t: [/beneficent|campanha (de|do|da) (arrecadacao|agasalho|doacao|solidaria)|acao solidaria|doacao de sangue/], n: [] },
+    { id: 'G2-VI',  g: 2, roman: 'VI',  desc: 'Atuação como instrutor em palestras técnicas, seminários, cursos da área específica não remunerados, de interesse da sociedade.', mode: 'unit', hours: 6,    fLabel: '6 h / evento',            unitHint: 'evento(s)',  t: [/instrutor|ministrante|ministrou|palestrante|facilitador/], n: [] },
+    { id: 'G2-VII', g: 2, roman: 'VII', desc: 'Engajamento como docente não remunerado em cursos preparatórios e de reforço escolar.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',                  unitHint: 'h (CH)',     t: [/reforco escolar|cursinho|curso preparatorio|docente nao remunerado|professor voluntario/], n: [] },
+    { id: 'G2-VIII',g: 2, roman: 'VIII',desc: 'Participação em projetos de extensão, não remunerados, e de interesse social.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',                  unitHint: 'h (CH)',     t: [/projeto de extensao|acao de extensao|programa de extensao|extensao universitaria|\bcaex\b/], n: [], gen: true },
+    { id: 'G2-IX',  g: 2, roman: 'IX',  desc: 'Participação como voluntário em projetos e atividades coordenadas por Programa Tutorial Acadêmico (PTA) ou similares.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',                  unitHint: 'h (CH)',     t: [/\bpta\b|programa tutorial academico/], n: [] },
+    { id: 'G2-X',   g: 2, roman: 'X',   desc: 'Participação em Programa de Educação Tutorial (PET).', mode: 'sem',  hours: 25,   fLabel: '25 h / semestre',         unitHint: 'sem.',       t: [/\bpet\b|programa de educacao tutorial/], n: [] },
+    { id: 'G2-XI',  g: 2, roman: 'XI',  desc: 'Participação na Avaliação Institucional da UNIFAL-MG promovida pela Comissão Própria de Avaliação (CPA).', mode: 'unit', hours: 1,    fLabel: '1 h / participação',      unitHint: 'part.',      t: [/avaliacao institucional|\bcpa\b|comissao propria de avaliacao/], n: [] },
+
+    // GRUPO 3
+    { id: 'G3-I',   g: 3, roman: 'I',   desc: 'Participação em cursos extraordinários da sua área de formação, de fundamento científico ou de gestão.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',                  unitHint: 'h (CH)',     t: [/curso|minicurso|oficina|capacitacao|treinamento|mooc|bootcamp|certificado de conclusao/], n: [], gen: true },
+    { id: 'G3-II',  g: 3, roman: 'II',  desc: 'Participação em palestras internas ou externas à UNIFAL-MG.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',                  unitHint: 'h (CH)',     t: [/palestra|webinar|mesa[- ]redonda|roda de conversa|aula magna/], n: [], gen: true },
+    { id: 'G3-III', g: 3, roman: 'III', desc: 'Participação em simpósios, congressos ou seminários técnico-científicos de caráter local ou regional.', mode: 'unit', hours: 15,   fLabel: '15 h / participação',     unitHint: 'part.',      t: [/simposio|congresso|seminario|encontro|jornada|semana (academica|de|da|do)|forum|coloquio|workshop|siepe/], n: [], gen: true },
+    { id: 'G3-IV',  g: 3, roman: 'IV',  desc: 'Participação em simpósios, congressos ou seminários técnico-científicos de caráter nacional ou internacional.', mode: 'unit', hours: 30,   fLabel: '30 h / participação',     unitHint: 'part.',      t: [/simposio|congresso|seminario|encontro|forum|workshop/, /internacional|nacional|brasileir[oa]|mundial|world|international/], n: [] },
+    { id: 'G3-V',   g: 3, roman: 'V',   desc: 'Participação como apresentador de trabalhos em simpósios, congressos ou seminários técnico-científicos de caráter local ou regional.', mode: 'unit', hours: 15,   fLabel: '15 h / participação',     unitHint: 'part.',      t: [/apresentacao (de trabalho|oral)|apresentou|apresentador|comunicacao oral|poster|banner|trabalho apresentado|\bpainel\b/], n: [], gen: true },
+    { id: 'G3-VI',  g: 3, roman: 'VI',  desc: 'Participação como apresentador de trabalhos em simpósios, congressos ou seminários técnico-científicos de caráter nacional ou internacional.', mode: 'unit', hours: 30,   fLabel: '30 h / participação',     unitHint: 'part.',      t: [/apresentacao (de trabalho|oral)|apresentou|apresentador|comunicacao oral|poster|trabalho apresentado/, /internacional|nacional|brasileir[oa]|international/], n: [] },
+    { id: 'G3-VII', g: 3, roman: 'VII', desc: 'Participação em programa de iniciação científica ou tecnológica.', mode: 'sem',  hours: 50,   fLabel: '50 h / semestre',         unitHint: 'sem.',       t: [/iniciacao (cientifica|tecnologica)|\bpibic\b|\bpibiti\b|\bpivic\b|\bprobic\b|\bpibict\b|\bpic\b/], n: [] },
+    { id: 'G3-VIII',g: 3, roman: 'VIII',desc: 'Participação como expositor em seções técnico-científicas de caráter local ou regional.', mode: 'unit', hours: 15,   fLabel: '15 h / evento',           unitHint: 'evento(s)',  t: [/expositor|estande|\bstand\b/], n: [/artistic|cultural/], gen: true },
+    { id: 'G3-IX',  g: 3, roman: 'IX',  desc: 'Participação como expositor em seções técnico-científicas de caráter nacional ou internacional.', mode: 'unit', hours: 30,   fLabel: '30 h / evento',           unitHint: 'evento(s)',  t: [/expositor|estande|\bstand\b/, /internacional|nacional|brasileir[oa]/], n: [/artistic|cultural/] },
+    { id: 'G3-X',   g: 3, roman: 'X',   desc: 'Participação efetiva na organização de exposições, semanas temáticas ou seminários de caráter acadêmico.', mode: 'unit', hours: 30,   fLabel: '30 h / participação',     unitHint: 'part.',      t: [/organizacao|organizador|comissao organizadora/, /semana|exposicao|academico|tematica/], n: [/artistic|cultural/] },
+    { id: 'G3-XI',  g: 3, roman: 'XI',  desc: 'Participação efetiva na organização de simpósios, congressos ou seminários técnico-científicos de caráter local ou regional.', mode: 'unit', hours: 20,   fLabel: '20 h / participação',     unitHint: 'part.',      t: [/organizacao|organizador|comissao organizadora/, /simposio|congresso|seminario|cientific|siepe/], n: [], gen: true },
+    { id: 'G3-XII', g: 3, roman: 'XII', desc: 'Participação efetiva na organização de simpósios, congressos ou seminários técnico-científicos de caráter nacional ou internacional.', mode: 'unit', hours: 10,   fLabel: '10 h / participação',     unitHint: 'part.',      t: [/organizacao|organizador|comissao organizadora/, /simposio|congresso|seminario|cientific/, /internacional|nacional|brasileir[oa]/], n: [] },
+    { id: 'G3-XIII',g: 3, roman: 'XIII',desc: 'Publicações em revistas técnicas, não-científicas com registro de ISSN.', mode: 'unit', hours: 25,   fLabel: '25 h / publicação',       unitHint: 'pub.',       t: [/revista tecnica|magazine|boletim tecnico/, /\bissn\b|publicacao|artigo/], n: [] },
+    { id: 'G3-XIV', g: 3, roman: 'XIV', desc: 'Publicações em anais de eventos técnico-científicos ou em periódicos científicos de abrangência local ou regional.', mode: 'unit', hours: 25,   fLabel: '25 h / publicação',       unitHint: 'pub.',       t: [/publicacao|publicado|\banais\b|\bdoi\b|\bissn\b|periodico|artigo cientifico|resumo expandido/], n: [], gen: true },
+    { id: 'G3-XV',  g: 3, roman: 'XV',  desc: 'Publicações em anais de eventos técnico-científicos ou em periódicos científicos de abrangência nacional.', mode: 'unit', hours: 30,   fLabel: '30 h / publicação',       unitHint: 'pub.',       t: [/publicacao|publicado|\banais\b|\bdoi\b|\bissn\b|periodico|artigo/, /(?<!inter)nacional|brasileir[oa]/], n: [] },
+    { id: 'G3-XVI', g: 3, roman: 'XVI', desc: 'Publicações em anais de eventos técnico-científicos ou em periódicos científicos de abrangência internacional.', mode: 'unit', hours: 50,   fLabel: '50 h / publicação',       unitHint: 'pub.',       t: [/publicacao|publicado|\banais\b|\bdoi\b|\bissn\b|periodico|journal|article/, /internacional|international|elsevier|springer|mdpi|wiley/], n: [] },
+    { id: 'G3-XVII',g: 3, roman: 'XVII',desc: 'Estágio não obrigatório na área do curso.', mode: 'ch',   factor: 0.1, fLabel: 'CH x 0,1',                unitHint: 'h (CH)',     t: [/estagio/], n: [/estagio obrigatorio/] },
+    { id: 'G3-XVIII',g:3, roman: 'XVIII',desc:'Trabalho com vínculo empregatício, desde que na área do curso.', mode: 'ch',   factor: 0.1, fLabel: 'CH x 0,1',                unitHint: 'h (CH)',     t: [/vinculo empregaticio|contrato de trabalho|carteira de trabalho|trabalho remunerado|\bclt\b/], n: [] },
+    { id: 'G3-XIX', g: 3, roman: 'XIX', desc: 'Trabalho como empreendedor na área do curso.', mode: 'unit', hours: 50,   fLabel: '50 h / atividade',        unitHint: 'ativ.',      t: [/empreendedor|cnpj|mei\b|startup|socio[- ]administrador/], n: [] },
+    { id: 'G3-XX',  g: 3, roman: 'XX',  desc: 'Participação em visitas técnicas não relacionadas às unidades curriculares cursadas na UNIFAL-MG.', mode: 'unit', hours: 10,   fLabel: '10 h / visita',           unitHint: 'visita(s)',  t: [/visita tecnica/], n: [] },
+    { id: 'G3-XXI', g: 3, roman: 'XXI', desc: 'Participação em Empresas Juniores, Incubadoras Tecnológicas e afins.', mode: 'sem',  hours: 25,   fLabel: '25 h / semestre',         unitHint: 'sem.',       t: [/empresa junior|incubadora|movimento empresa junior|\bmej\b/], n: [/diretor|diretoria|presidente/] },
+    { id: 'G3-XXII',g: 3, roman: 'XXII',desc: 'Participação em diretoria de Empresas Juniores.', mode: 'sem',  hours: 60,   fLabel: '60 h / semestre',         unitHint: 'sem.',       t: [/diretor|diretoria|presidente|vice[- ]presidente/, /empresa junior/], n: [] },
+    { id: 'G3-XXIII',g:3, roman: 'XXIII',desc:'Participação em projetos interdisciplinares e grupos de pesquisa opcionais.', mode: 'sem',  hours: 25,   fLabel: '25 h / semestre',         unitHint: 'sem.',       t: [/grupo de pesquisa|projeto interdisciplinar|liga academica/], n: [] },
+    { id: 'G3-XXIV',g: 3, roman: 'XXIV',desc: 'Participação em atividades de monitoria de unidades curriculares do currículo do Curso.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',                  unitHint: 'h (CH)',     t: [/monitoria|\bmonitor(a)?\b/], n: [] },
+
+    // FALLBACK PARA REVISÃO MANUAL
+    { id: 'REVISAR', g: 0, roman: '-', desc: 'Não classificado automaticamente (escolha o item do Apêndice B)', mode: 'manual', factor: 0, fLabel: 'Selecionar item', unitHint: '—', t: [], n: [], gen: true }
+  ];
+
+  var RULE_MAP = {};
+  RULES.forEach(function (r) { RULE_MAP[r.id] = r; });
+
+  // Ordem de prioridade (mais específico primeiro)
+  var PRIORITY_ORDER = [
+    'G3-XXIV', 'G3-XXII', 'G3-XXI', 'G3-VII', 'G3-XVII', 'G3-XVIII', 'G3-XIX', 'G3-XX', 'G3-XXIII',
+    'G2-XI', 'G2-X', 'G2-IX', 'G2-VII', 'G2-III', 'G2-I', 'G2-II', 'G2-VI', 'G2-V', 'G2-IV',
+    'G1-IV', 'G1-V', 'G1-II', 'G1-I', 'G1-III',
+    'G3-XIII', 'G3-XVI', 'G3-XV', 'G3-XIV',
+    'G3-VI', 'G3-V', 'G3-IX', 'G3-VIII',
+    'G3-XII', 'G3-X', 'G3-XI',
+    'G2-VIII', 'G3-IV', 'G3-III', 'G3-II', 'G3-I'
+  ];
+
+  // =========================================================================
+  // 2. ELEMENTOS DE DOM E ESTADO
+  // =========================================================================
+  var nomeEl        = document.getElementById('ac-nome');
+  var matEl         = document.getElementById('ac-matricula');
+  var dropzoneEl    = document.getElementById('ac-dropzone');
+  var btnSelectFile = document.getElementById('ac-btn-select-files');
+  var btnSelectDir  = document.getElementById('ac-btn-select-folder');
+  var fileInputEl   = document.getElementById('ac-file-input');
+  var folderInputEl = document.getElementById('ac-folder-input');
+  var enableOcrEl   = document.getElementById('ac-enable-ocr');
+  var statusEl      = document.getElementById('ac-status');
+  var progressWrap  = document.getElementById('ac-progress-wrap');
+  var progressLabel = document.getElementById('ac-progress-label');
+  var progressTimer = document.getElementById('ac-progress-timer');
+  var progressBar   = document.getElementById('ac-progress-bar');
+  var tbodyEl       = document.getElementById('ac-tbody');
+  var apbPreviewEl  = document.getElementById('ac-apb-preview');
+  var confirmEl     = document.getElementById('ac-confirm-class');
+  var btnRecalc     = document.getElementById('ac-btn-recalc');
+  var btnClear      = document.getElementById('ac-btn-clear');
+  var btnExportPdf  = document.getElementById('ac-export-pdf');
+  var exportHintEl  = document.getElementById('ac-export-hint');
+
+  var kpiG1    = document.getElementById('kpi-g1');
+  var kpiG2    = document.getElementById('kpi-g2');
+  var kpiG3    = document.getElementById('kpi-g3');
+  var kpiTotal = document.getElementById('kpi-total');
+  var kpiDocs  = document.getElementById('kpi-docs');
+
+  var items = [];
+  var seenHashes = new Set();
+  var progressInterval = null;
+  var progressStart = 0;
+  var pdfWorkerReady = false;
+  var pdfDisableWorker = false;
+  var ocrWorker = null;
+
+  // =========================================================================
+  // 3. UTILITÁRIOS DE FORMATAÇÃO, BARRA DE PROGRESSO E SANITIZAÇÃO
+  // =========================================================================
+  function fmtHours(val) {
+    if (val === null || val === undefined || isNaN(val)) return '0,0';
+    return Number(val).toFixed(1).replace('.', ',');
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function normalizeText(str) {
+    return String(str || '')
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  // Garante compatibilidade com fontes padrão WinAnsi do pdf-lib (sem crash por Unicode raro)
+  function toWinAnsi(str) {
+    return String(str || '')
+      .replace(/[\u2013\u2014]/g, '-')
+      .replace(/[\u2018\u2019]/g, "'")
+      .replace(/[\u201C\u201D]/g, '"')
+      .replace(/\u2026/g, '...')
+      .replace(/\u2022/g, '-')
+      .replace(/\u00D7/g, 'x')
+      .replace(/[^\x20-\x7E\xA0-\xFF]/g, ' ');
+  }
+
+  function updateProgress(label, pct) {
+    var clamped = Math.max(0, Math.min(100, pct));
+    progressBar.dataset.pct = String(clamped);
+    progressBar.style.width = clamped + '%';
+    progressLabel.textContent = label;
+    var elapsed = progressStart ? ((Date.now() - progressStart) / 1000).toFixed(1) : '0.0';
+    progressTimer.textContent = Math.round(clamped) + '% · ' + elapsed + 's';
+  }
+
+  function startProgress(label, pct) {
+    progressStart = Date.now();
+    progressWrap.classList.add('is-visible');
+    updateProgress(label, pct);
+    if (progressInterval) clearInterval(progressInterval);
+    progressInterval = setInterval(function () {
+      var elapsed = ((Date.now() - progressStart) / 1000).toFixed(1);
+      var currentPct = parseFloat(progressBar.dataset.pct || '0');
+      progressTimer.textContent = Math.round(currentPct) + '% · ' + elapsed + 's';
+    }, 200);
+  }
+
+  function stopProgress(label) {
+    if (progressInterval) {
+      clearInterval(progressInterval);
+      progressInterval = null;
+    }
+    updateProgress(label || 'Concluído', 100);
+  }
+
+  // =========================================================================
+  // 4. HEURÍSTICAS DE CLASSIFICAÇÃO, HORAS E SEMESTRES
+  // =========================================================================
+  function classifyText(normText) {
+    for (var i = 0; i < PRIORITY_ORDER.length; i++) {
+      var id = PRIORITY_ORDER[i];
+      var r = RULE_MAP[id];
+      if (!r || !r.t.length) continue;
+      var matchesAll = r.t.every(function (rx) { return rx.test(normText); });
+      var excluded = (r.n || []).some(function (rx) { return rx.test(normText); });
+      if (matchesAll && !excluded) {
+        return { ruleId: r.id, confidence: r.gen ? 'baixa' : 'alta' };
+      }
+    }
+    return { ruleId: 'REVISAR', confidence: 'baixa' };
+  }
+
+  function extractHours(normText) {
+    var patterns = [
+      /carga horaria(?: total| de| da atividade| equivalente a)?[^0-9]{0,35}(\d{1,4}(?:[.,]\d{1,2})?)/,
+      /(?:totalizando|total de|duracao de|perfazendo|equivalente a|com)\s*(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:horas|hrs?|hs?)\b/
+    ];
+    for (var i = 0; i < patterns.length; i++) {
+      var m = normText.match(patterns[i]);
+      if (m) {
+        var val = parseFloat(m[1].replace(',', '.'));
+        if (!isNaN(val) && val > 0) return { val: val, note: '' };
+      }
+    }
+    var candidates = [];
+    var rx = /(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:horas|hrs?|hs?)\b/g;
+    var match;
+    while ((match = rx.exec(normText)) !== null) {
+      var before = normText.slice(Math.max(0, match.index - 14), match.index);
+      if (/(das|as|ate as|partir das)\s*$/.test(before)) continue;
+      var num = parseFloat(match[1].replace(',', '.'));
+      if (!isNaN(num) && num > 0 && num <= 2500) candidates.push(num);
+    }
+    if (candidates.length) {
+      return { val: Math.max.apply(null, candidates), note: 'horas inferidas (confira)' };
+    }
+    return { val: null, note: 'horas não encontradas' };
+  }
+
+  function extractSemesters(normText) {
+    var m = normText.match(/(\d{1,2})\s*semestres?/);
+    if (m) {
+      var s = parseInt(m[1], 10);
+      if (s >= 1 && s <= 12) return s;
+    }
+    var months = normText.match(/(\d{1,2})\s*mes(?:es)?/);
+    if (months) {
+      var ms = parseInt(months[1], 10);
+      if (ms >= 1 && ms <= 48) return Math.max(1, Math.round(ms / 6));
+    }
+    return 1;
+  }
+
+  // =========================================================================
+  // 5. LEITURA DE PDF (PDF.JS + FALLBACK LOCAL/FILE:// + OCR TESSERACT.JS)
+  // =========================================================================
+  async function configurePdfWorker() {
+    if (pdfWorkerReady) return;
+    pdfWorkerReady = true;
+    if (!window.pdfjsLib || !window.pdfjsLib.GlobalWorkerOptions) return;
+
+    var workerUrl = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    try {
+      // Criar Blob URL permite rodar worker mesmo quando o HTML é aberto via file://
+      var resp = await fetch(workerUrl);
+      if (resp.ok) {
+        var code = await resp.text();
+        var blobUrl = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = blobUrl;
+        return;
+      }
+    } catch (e) {
+      // Fallback abaixo
+    }
+    if (window.location.protocol === 'file:') {
+      pdfDisableWorker = true;
+    } else {
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+    }
+  }
+
+  async function openPdfDocument(uint8Array) {
+    await configurePdfWorker();
+    try {
+      return await window.pdfjsLib.getDocument({
+        data: uint8Array.slice(0),
+        disableWorker: pdfDisableWorker
+      }).promise;
+    } catch (err) {
+      // Se o worker falhar por CSP/CORS, tenta sem worker na thread principal
+      pdfDisableWorker = true;
+      return await window.pdfjsLib.getDocument({
+        data: uint8Array.slice(0),
+        disableWorker: true
+      }).promise;
+    }
+  }
+
+  async function runOcrOnPdf(pdfDoc, fileName, fileIdx, totalFiles) {
+    if (!window.Tesseract) return '';
+    if (!ocrWorker) {
+      updateProgress('Baixando modelo de idioma OCR (apenas na 1ª vez)...', (fileIdx / totalFiles) * 100);
+      ocrWorker = await window.Tesseract.createWorker('por');
+    }
+    var pagesToScan = Math.min(pdfDoc.numPages, 3);
+    var text = '';
+    for (var p = 1; p <= pagesToScan; p++) {
+      updateProgress(
+        'OCR (' + (fileIdx + 1) + '/' + totalFiles + ') pág. ' + p + '/' + pagesToScan + ': ' + fileName,
+        ((fileIdx + (p / (pagesToScan + 1))) / totalFiles) * 100
+      );
+      var page = await pdfDoc.getPage(p);
+      var viewport = page.getViewport({ scale: 1.8 });
+      var canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      var ctx = canvas.getContext('2d');
+      await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+      var result = await ocrWorker.recognize(canvas);
+      text += (result && result.data ? result.data.text : '') + '\n';
+    }
+    return text;
+  }
+
+  async function readPdfFile(file, idx, total) {
+    var arrayBuf = await file.arrayBuffer();
+    var bytes = new Uint8Array(arrayBuf);
+    var text = '';
+    var usedOcr = false;
+    var readError = false;
+
+    try {
+      if (window.pdfjsLib) {
+        var pdfDoc = await openPdfDocument(bytes);
+        for (var p = 1; p <= pdfDoc.numPages; p++) {
+          var page = await pdfDoc.getPage(p);
+          var content = await page.getTextContent();
+          text += content.items.map(function (it) { return it.str; }).join(' ') + '\n';
+        }
+        if (normalizeText(text).length < 30 && enableOcrEl.checked) {
+          usedOcr = true;
+          var ocrText = await runOcrOnPdf(pdfDoc, file.name, idx, total);
+          if (normalizeText(ocrText).length > normalizeText(text).length) {
+            text = ocrText;
+          }
+        }
+      } else {
+        readError = true;
+      }
+    } catch (err) {
+      console.error('Erro ao ler PDF:', file.name, err);
+      readError = true;
+    }
+
+    return { text: text, bytes: bytes, usedOcr: usedOcr, readError: readError };
+  }
+
+  // =========================================================================
+  // 6. PROCESSAMENTO DOS ARQUIVOS (SELETOR + DRAG-AND-DROP DE ARQUIVOS/PASTAS)
+  // =========================================================================
+  async function collectDroppedFiles(dataTransfer) {
+    var files = [];
+    if (!dataTransfer) return files;
+
+    var dtItems = dataTransfer.items;
+    if (dtItems && dtItems.length && dtItems[0].webkitGetAsEntry) {
+      var entries = [];
+      for (var i = 0; i < dtItems.length; i++) {
+        var entry = dtItems[i].webkitGetAsEntry();
+        if (entry) entries.push(entry);
+      }
+      async function walkEntry(en) {
+        if (en.isFile) {
+          var f = await new Promise(function (resolve) { en.file(resolve, function () { resolve(null); }); });
+          if (f) files.push(f);
+        } else if (en.isDirectory) {
+          var reader = en.createReader();
+          var batch;
+          do {
+            batch = await new Promise(function (resolve) { reader.readEntries(resolve, function () { resolve([]); }); });
+            for (var j = 0; j < batch.length; j++) {
+              await walkEntry(batch[j]);
+            }
+          } while (batch.length > 0);
+        }
+      }
+      for (var k = 0; k < entries.length; k++) {
+        await walkEntry(entries[k]);
+      }
+    }
+
+    if (!files.length && dataTransfer.files && dataTransfer.files.length) {
+      files = Array.prototype.slice.call(dataTransfer.files);
+    }
+    return files;
+  }
+
+  async function processFiles(rawFiles) {
+    var list = Array.prototype.slice.call(rawFiles || []);
+    var pdfs = list
+      .filter(function (f) { return f && (/\.pdf$/i.test(f.name) || f.type === 'application/pdf'); })
+      .sort(function (a, b) { return a.name.localeCompare(b.name, 'pt-BR'); });
+
+    var ignoredCount = list.length - pdfs.length;
+
+    if (!pdfs.length) {
+      statusEl.textContent = 'Nenhum arquivo PDF encontrado. Somente arquivos .pdf são aceitos.';
+      return;
+    }
+
+    startProgress('Iniciando leitura dos certificados...', 2);
+
+    for (var i = 0; i < pdfs.length; i++) {
+      var f = pdfs[i];
+      updateProgress('Lendo ' + (i + 1) + '/' + pdfs.length + ': ' + f.name, (i / pdfs.length) * 100);
+      statusEl.textContent = 'Processando ' + (i + 1) + ' de ' + pdfs.length + ': ' + f.name;
+
+      var res = await readPdfFile(f, i, pdfs.length);
+      var normContent = normalizeText(res.text);
+      var normFull = normalizeText(res.text + ' ' + f.name.replace(/[_-]+/g, ' '));
+
+      var fingerprint = normContent.length >= 40 ? normContent : (f.name.toLowerCase() + '|' + f.size);
+      var isDup = seenHashes.has(fingerprint);
+      seenHashes.add(fingerprint);
+
+      var cls = classifyText(normFull);
+      var rule = RULE_MAP[cls.ruleId] || RULE_MAP.REVISAR;
+      var value = 1;
+      var notes = [];
+
+      if (res.readError) {
+        notes.push('falha ao ler texto (confira manualmente)');
+      } else if (normContent.length < 30) {
+        notes.push('sem texto legível (escolha o item e preencha a base)');
+      }
+
+      if (res.usedOcr) {
+        notes.push('lido por OCR: confira os dados');
+      }
+
+      if (rule.mode === 'ch') {
+        var hInfo = extractHours(normFull);
+        value = hInfo.val;
+        if (hInfo.note) notes.push(hInfo.note);
+      } else if (rule.mode === 'sem') {
+        value = extractSemesters(normFull);
+      } else if (rule.mode === 'unit') {
+        value = 1;
+      } else {
+        var hFallback = extractHours(normFull);
+        value = hFallback.val;
+      }
+
+      if (isDup) {
+        notes.push('possível duplicata de certificado já carregado');
+      }
+
+      var lowConf = cls.confidence === 'baixa' || res.usedOcr || res.readError || normContent.length < 30 || (rule.mode === 'ch' && value === null);
+
+      items.push({
+        id: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        name: f.name,
+        bytes: res.bytes,
+        ruleId: rule.id,
+        value: value,
+        include: !isDup,
+        usedOcr: res.usedOcr,
+        isDup: isDup,
+        lowConfidence: lowConf,
+        notes: notes.join('; '),
+        snippet: res.text.replace(/\s+/g, ' ').trim().slice(0, 180),
+        score: 0
+      });
+
+      updateProgress('Classificado ' + (i + 1) + '/' + pdfs.length + ': ' + f.name, ((i + 1) / pdfs.length) * 100);
+    }
+
+    if (ocrWorker) {
+      try { await ocrWorker.terminate(); } catch (e) {}
+      ocrWorker = null;
+    }
+
+    fileInputEl.value = '';
+    folderInputEl.value = '';
+    confirmEl.checked = false;
+
+    renderTable();
+    recalculate();
+    syncControls();
+    stopProgress('Leitura e classificação concluídas');
+
+    var toReview = items.filter(function (x) { return x.include && x.lowConfidence; }).length;
+    var msg = items.length + ' certificado(s) PDF na lista. ' + toReview + ' marcado(s) em amarelo para conferência.';
+    if (ignoredCount > 0) msg += ' (' + ignoredCount + ' arquivo(s) não-PDF ignorado(s)).';
+    statusEl.textContent = msg;
+  }
+
+  // =========================================================================
+  // 7. CÁLCULO, RENDERIZAÇÃO DA TABELA E PRÉVIA DO APÊNDICE B
+  // =========================================================================
+  function getOrderedIncluded() {
+    return items
+      .filter(function (it) { return it.include; })
+      .slice()
+      .sort(function (a, b) {
+        var ra = RULE_MAP[a.ruleId] || RULE_MAP.REVISAR;
+        var rb = RULE_MAP[b.ruleId] || RULE_MAP.REVISAR;
+        var ga = ra.g || 99;
+        var gb = rb.g || 99;
+        if (ga !== gb) return ga - gb;
+        var ia = RULES.indexOf(ra);
+        var ib = RULES.indexOf(rb);
+        if (ia !== ib) return ia - ib;
+        return a.name.localeCompare(b.name, 'pt-BR');
+      });
+  }
+
+  function computeTotals() {
+    var totals = { 1: 0, 2: 0, 3: 0 };
+    var includedCount = 0;
+
+    items.forEach(function (it) {
+      var r = RULE_MAP[it.ruleId] || RULE_MAP.REVISAR;
+      var val = (it.value === null || it.value === '' || isNaN(it.value)) ? 0 : parseFloat(it.value);
+      var score = 0;
+
+      if (it.include) {
+        includedCount++;
+        if (r.mode === 'ch') score = val * r.factor;
+        else if (r.mode === 'unit' || r.mode === 'sem') score = val * r.hours;
+        if (r.g >= 1 && r.g <= 3) totals[r.g] += score;
+      }
+      it.score = score;
+    });
+
+    var geral = totals[1] + totals[2] + totals[3];
+    return { totals: totals, geral: geral, includedCount: includedCount };
+  }
+
+  function recalculate() {
+    var calc = computeTotals();
+
+    items.forEach(function (it, idx) {
+      var r = RULE_MAP[it.ruleId] || RULE_MAP.REVISAR;
+      var scoreCell = document.getElementById('ac-score-' + idx);
+      var factorCell = document.getElementById('ac-factor-' + idx);
+      var row = document.getElementById('ac-row-' + idx);
+      if (scoreCell) scoreCell.textContent = fmtHours(it.score);
+      if (factorCell) factorCell.textContent = r.fLabel;
+      if (row) {
+        row.classList.toggle('is-excluded', !it.include);
+        row.classList.toggle('is-low', it.include && (it.lowConfidence || it.ruleId === 'REVISAR' || it.value === null));
+      }
+    });
+
+    kpiG1.textContent = fmtHours(calc.totals[1]) + ' h';
+    kpiG2.textContent = fmtHours(calc.totals[2]) + ' h';
+    kpiG3.textContent = fmtHours(calc.totals[3]) + ' h';
+    kpiTotal.textContent = fmtHours(calc.geral) + ' h';
+    kpiDocs.textContent = String(calc.includedCount);
+
+    renderAppendixBPreview(calc);
+    return calc;
+  }
+
+  function renderTable() {
+    if (!items.length) {
+      tbodyEl.innerHTML = '<tr><td colspan="7" class="unifal-ac-empty">Nenhum certificado PDF carregado ainda. Envie seus arquivos na Etapa 1.</td></tr>';
+      return;
+    }
+
+    var optionsCache = [1, 2, 3].map(function (g) {
+      var opts = RULES.filter(function (r) { return r.g === g; }).map(function (r) {
+        return '<option value="' + r.id + '">' + r.id + ' – ' + escapeHtml(r.desc) + '</option>';
+      }).join('');
+      return '<optgroup label="' + escapeHtml(GROUPS[g]) + '">' + opts + '</optgroup>';
+    }).join('') + '<option value="REVISAR">Não classificado — selecione um item</option>';
+
+    tbodyEl.innerHTML = '';
+    items.forEach(function (it, idx) {
+      var r = RULE_MAP[it.ruleId] || RULE_MAP.REVISAR;
+      var tr = document.createElement('tr');
+      tr.id = 'ac-row-' + idx;
+      if (!it.include) tr.className = 'is-excluded';
+      else if (it.lowConfidence || it.ruleId === 'REVISAR' || it.value === null) tr.className = 'is-low';
+
+      var tags = '';
+      if (it.usedOcr) tags += '<span class="unifal-ac-tag unifal-ac-tag-ocr">OCR</span>';
+      if (it.isDup) tags += '<span class="unifal-ac-tag unifal-ac-tag-dup">Duplicado</span>';
+      if (it.ruleId === 'REVISAR') tags += '<span class="unifal-ac-tag unifal-ac-tag-warn">Classificar</span>';
+
+      tr.innerHTML =
+        '<td title="' + escapeHtml(it.snippet) + '">' +
+          '<strong>' + escapeHtml(it.name) + '</strong>' +
+          (tags ? '<div>' + tags + '</div>' : '') +
+          (it.notes ? '<span class="unifal-ac-file-meta">' + escapeHtml(it.notes) + '</span>' : '') +
+        '</td>' +
+        '<td><select data-idx="' + idx + '" data-k="ruleId">' + optionsCache + '</select></td>' +
+        '<td>' +
+          '<input type="number" min="0" step="0.5" data-idx="' + idx + '" data-k="value" placeholder="?" class="' + (it.value === null ? 'is-missing' : '') + '" value="' + (it.value !== null && it.value !== undefined ? it.value : '') + '">' +
+          '<span class="unifal-ac-file-meta" id="ac-unit-' + idx + '">' + escapeHtml(r.unitHint) + '</span>' +
+        '</td>' +
+        '<td id="ac-factor-' + idx + '" style="white-space:nowrap;">' + escapeHtml(r.fLabel) + '</td>' +
+        '<td style="text-align:center;"><input type="checkbox" data-idx="' + idx + '" data-k="include"' + (it.include ? ' checked' : '') + ' style="width:18px;height:18px;accent-color:#2980B9;cursor:pointer;"></td>' +
+        '<td class="unifal-ac-num" id="ac-score-' + idx + '">0,0</td>' +
+        '<td><button type="button" class="unifal-ac-btn unifal-ac-btn-danger" data-del="' + idx + '">Remover</button></td>';
+
+      tbodyEl.appendChild(tr);
+      var sel = tr.querySelector('select');
+      if (sel) sel.value = it.ruleId;
+    });
+  }
+
+  function renderAppendixBPreview(calc) {
+    var ordered = getOrderedIncluded();
+    var docNumberById = {};
+    ordered.forEach(function (it, i) {
+      docNumberById[it.id] = String(i + 1).padStart(2, '0');
+    });
+
+    var html = '';
+    [1, 2, 3].forEach(function (g) {
+      html += '<div class="unifal-ac-apb-group"><h3>' + escapeHtml(GROUPS[g]) + '</h3>';
+      html += '<div class="unifal-ac-table-wrap"><table class="unifal-ac-apb-table"><thead><tr>' +
+        '<th style="width:52%;">Descrição da Atividade</th>' +
+        '<th style="width:12%;">Horas / Part.</th>' +
+        '<th style="width:14%;">Fator</th>' +
+        '<th style="width:11%;text-align:right;">Total (h)</th>' +
+        '<th style="width:11%;">Nº Doc.</th>' +
+      '</tr></thead><tbody>';
+
+      RULES.filter(function (r) { return r.g === g; }).forEach(function (r) {
+        var matching = ordered.filter(function (it) { return it.ruleId === r.id; });
+        var baseSum = matching.reduce(function (s, it) { return s + (parseFloat(it.value) || 0); }, 0);
+        var scoreSum = matching.reduce(function (s, it) { return s + it.score; }, 0);
+        var docsStr = matching.map(function (it) { return docNumberById[it.id]; }).join(', ');
+
+        html += '<tr class="' + (matching.length ? 'has-score' : '') + '">' +
+          '<td><strong>' + r.roman + '</strong> - ' + escapeHtml(r.desc) + '</td>' +
+          '<td>' + (matching.length ? fmtHours(baseSum) + ' ' + escapeHtml(r.unitHint) : '—') + '</td>' +
+          '<td>' + escapeHtml(r.fLabel) + '</td>' +
+          '<td style="text-align:right;">' + (matching.length ? fmtHours(scoreSum) : '0,0') + '</td>' +
+          '<td>' + (docsStr || '—') + '</td>' +
+        '</tr>';
+      });
+
+      html += '<tr><td colspan="3" style="text-align:right;"><strong>Subtotal Grupo ' + g + '</strong></td>' +
+        '<td style="text-align:right;"><strong>' + fmtHours(calc.totals[g]) + ' h</strong></td><td></td></tr>';
+      html += '</tbody></table></div></div>';
+    });
+
+    apbPreviewEl.innerHTML = html;
+  }
+
+  function syncControls() {
+    var hasItems = items.length > 0;
+    var included = items.filter(function (x) { return x.include; });
+    var hasIncluded = included.length > 0;
+    var hasUnclassified = included.some(function (x) { return x.ruleId === 'REVISAR'; });
+    var hasMissingBase = included.some(function (x) {
+      var r = RULE_MAP[x.ruleId];
+      return r && r.mode !== 'manual' && (x.value === null || x.value === '' || isNaN(x.value));
+    });
+    var hasName = nomeEl.value.trim().length >= 3;
+    var hasMat = matEl.value.trim().length >= 3;
+
+    btnRecalc.disabled = !hasItems;
+    btnClear.disabled = !hasItems;
+    confirmEl.disabled = !hasIncluded || hasUnclassified || hasMissingBase;
+    if (confirmEl.disabled) confirmEl.checked = false;
+
+    var canExport = hasName && hasMat && hasIncluded && !hasUnclassified && !hasMissingBase && confirmEl.checked;
+    btnExportPdf.disabled = !canExport;
+
+    var missing = [];
+    if (!hasName) missing.push('preencher o nome completo');
+    if (!hasMat) missing.push('preencher o número de matrícula');
+    if (!hasIncluded) missing.push('incluir ao menos 1 certificado PDF');
+    if (hasUnclassified) missing.push('classificar os itens marcados como "Não classificado"');
+    if (hasMissingBase) missing.push('preencher a carga horária/quantidade nos campos destacados');
+    if (hasIncluded && !hasUnclassified && !hasMissingBase && !confirmEl.checked) {
+      missing.push('marcar a caixa de confirmação da classificação');
+    }
+
+    exportHintEl.textContent = missing.length
+      ? 'Pendente para exportar: ' + missing.join('; ') + '.'
+      : 'Tudo pronto! Clique em "Exportar PDF único para o SEI" para baixar o documento completo.';
+  }
+
+  // =========================================================================
+  // 8. EVENTOS DE INTERFACE E DRAG-AND-DROP
+  // =========================================================================
+  nomeEl.addEventListener('input', syncControls);
+  matEl.addEventListener('input', syncControls);
+  confirmEl.addEventListener('change', syncControls);
+
+  btnSelectFile.addEventListener('click', function (e) {
+    e.stopPropagation();
+    fileInputEl.click();
+  });
+
+  btnSelectDir.addEventListener('click', function (e) {
+    e.stopPropagation();
+    folderInputEl.click();
+  });
+
+  dropzoneEl.addEventListener('click', function () {
+    fileInputEl.click();
+  });
+
+  dropzoneEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      fileInputEl.click();
+    }
+  });
+
+  fileInputEl.addEventListener('change', function (e) {
+    processFiles(e.target.files);
+  });
+
+  folderInputEl.addEventListener('change', function (e) {
+    processFiles(e.target.files);
+  });
+
+  // Previne o navegador de abrir o PDF se solto fora da zona
+  ['dragover', 'drop'].forEach(function (ev) {
+    window.addEventListener(ev, function (e) { e.preventDefault(); });
+  });
+
+  ['dragenter', 'dragover'].forEach(function (ev) {
+    dropzoneEl.addEventListener(ev, function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+      dropzoneEl.classList.add('is-dragover');
+    });
+  });
+
+  dropzoneEl.addEventListener('dragleave', function (e) {
+    if (e.relatedTarget && dropzoneEl.contains(e.relatedTarget)) return;
+    dropzoneEl.classList.remove('is-dragover');
+  });
+
+  dropzoneEl.addEventListener('drop', async function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    dropzoneEl.classList.remove('is-dragover');
+    var dropped = await collectDroppedFiles(e.dataTransfer);
+    processFiles(dropped);
+  });
+
+  tbodyEl.addEventListener('input', function (e) {
+    var t = e.target;
+    var idx = t.getAttribute('data-idx');
+    if (idx === null) return;
+    var it = items[parseInt(idx, 10)];
+    if (!it) return;
+    var k = t.getAttribute('data-k');
+
+    if (k === 'value') {
+      it.value = t.value === '' ? null : parseFloat(t.value);
+      t.classList.toggle('is-missing', t.value === '');
+      confirmEl.checked = false;
+      recalculate();
+      syncControls();
+    }
+  });
+
+  tbodyEl.addEventListener('change', function (e) {
+    var t = e.target;
+    var idx = t.getAttribute('data-idx');
+    if (idx === null) return;
+    var i = parseInt(idx, 10);
+    var it = items[i];
+    if (!it) return;
+    var k = t.getAttribute('data-k');
+
+    if (k === 'include') {
+      it.include = t.checked;
+    } else if (k === 'ruleId') {
+      it.ruleId = t.value;
+      var newRule = RULE_MAP[t.value] || RULE_MAP.REVISAR;
+      if ((newRule.mode === 'unit' || newRule.mode === 'sem') && (it.value === null || it.value > 20)) {
+        it.value = 1;
+        var valInput = tbodyEl.querySelector('input[data-idx="' + i + '"][data-k="value"]');
+        if (valInput) {
+          valInput.value = '1';
+          valInput.classList.remove('is-missing');
+        }
+      }
+      var unitEl = document.getElementById('ac-unit-' + i);
+      if (unitEl) unitEl.textContent = newRule.unitHint;
+      it.lowConfidence = (t.value === 'REVISAR');
+    }
+
+    confirmEl.checked = false;
+    recalculate();
+    syncControls();
+  });
+
+  tbodyEl.addEventListener('click', function (e) {
+    var delIdx = e.target.getAttribute('data-del');
+    if (delIdx === null) return;
+    items.splice(parseInt(delIdx, 10), 1);
+    confirmEl.checked = false;
+    renderTable();
+    recalculate();
+    syncControls();
+    statusEl.textContent = items.length ? items.length + ' certificado(s) restante(s).' : 'Lista limpa.';
+  });
+
+  btnRecalc.addEventListener('click', function () {
+    recalculate();
+    syncControls();
+    statusEl.textContent = 'Pontuação recalculada.';
+  });
+
+  btnClear.addEventListener('click', function () {
+    items = [];
+    seenHashes.clear();
+    confirmEl.checked = false;
+    progressWrap.classList.remove('is-visible');
+    renderTable();
+    recalculate();
+    syncControls();
+    statusEl.textContent = 'Lista limpa. Envie novos certificados em PDF.';
+  });
+
+  // =========================================================================
+  // 9. GERAÇÃO DO PDF ÚNICO PARA O SEI (APÊNDICE A + APÊNDICE B + ANEXOS)
+  // =========================================================================
+  function wrapText(text, font, fontSize, maxWidth) {
+    var words = toWinAnsi(text).split(/\s+/);
+    var lines = [];
+    var current = '';
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i];
+      if (!w) continue;
+      var test = current ? (current + ' ' + w) : w;
+      if (font.widthOfTextAtSize(test, fontSize) <= maxWidth) {
+        current = test;
+      } else {
+        if (current) lines.push(current);
+        current = w;
+      }
+    }
+    if (current) lines.push(current);
+    return lines;
+  }
+
+  btnExportPdf.addEventListener('click', async function () {
+    var PDFLib = window.PDFLib;
+    if (!PDFLib) {
+      alert('A biblioteca pdf-lib não foi carregada. Verifique sua conexão com a internet e recarregue a página.');
+      return;
+    }
+
+    btnExportPdf.disabled = true;
+    startProgress('Gerando Apêndice A e Tabela do Apêndice B...', 5);
+    statusEl.textContent = 'Montando PDF único para protocolo no SEI...';
+
+    try {
+      var calc = recalculate();
+      var ordered = getOrderedIncluded();
+      var docNumberById = {};
+      ordered.forEach(function (it, i) {
+        docNumberById[it.id] = String(i + 1).padStart(2, '0');
+      });
+
+      var merged = await PDFLib.PDFDocument.create();
+      var font = await merged.embedFont(PDFLib.StandardFonts.Helvetica);
+      var fontBold = await merged.embedFont(PDFLib.StandardFonts.HelveticaBold);
+
+      var A4_W = 595.28;
+      var A4_H = 841.89;
+      var M = 46;
+      var CONTENT_W = A4_W - M * 2;
+
+      var cPrimary = PDFLib.rgb(41 / 255, 128 / 255, 185 / 255);
+      var cPrimaryDark = PDFLib.rgb(31 / 255, 99 / 255, 145 / 255);
+      var cPrimarySoft = PDFLib.rgb(235 / 255, 245 / 255, 251 / 255);
+      var cAccent = PDFLib.rgb(221 / 255, 153 / 255, 51 / 255);
+      var cDark = PDFLib.rgb(15 / 255, 23 / 255, 42 / 255);
+      var cText = PDFLib.rgb(51 / 255, 65 / 255, 85 / 255);
+      var cMuted = PDFLib.rgb(100 / 255, 116 / 255, 139 / 255);
+      var cBorder = PDFLib.rgb(203 / 255, 213 / 255, 225 / 255);
+      var cWhite = PDFLib.rgb(1, 1, 1);
+
+      var now = new Date();
+      var months = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+      var dateStr = now.getDate() + ' de ' + months[now.getMonth()] + ' de ' + now.getFullYear();
+      var studentName = toWinAnsi(nomeEl.value.trim());
+      var studentMat = toWinAnsi(matEl.value.trim());
+
+      // ---------------------------------------------------------------------
+      // PÁGINA 1: APÊNDICE A (FORMULÁRIO DE REQUISIÇÃO)
+      // ---------------------------------------------------------------------
+      var p1 = merged.addPage([A4_W, A4_H]);
+
+      // Cabeçalho visual limpo
+      p1.drawRectangle({ x: 0, y: A4_H - 96, width: A4_W, height: 96, color: cPrimary });
+      p1.drawRectangle({ x: 0, y: A4_H - 101, width: A4_W, height: 5, color: cAccent });
+      p1.drawText(toWinAnsi('UNIVERSIDADE FEDERAL DE ALFENAS - UNIFAL-MG'), { x: M, y: A4_H - 38, size: 12, font: fontBold, color: cWhite });
+      p1.drawText(toWinAnsi('Instituto de Ciência e Tecnologia (ICT) - Campus Poços de Caldas'), { x: M, y: A4_H - 56, size: 9.5, font: font, color: cWhite });
+      p1.drawText(toWinAnsi('Curso de Bacharelado em Engenharia de Minas - Resolução CCEM nº 1/2023'), { x: M, y: A4_H - 72, size: 9.5, font: font, color: cWhite });
+
+      var y = A4_H - 140;
+      p1.drawText(toWinAnsi('APÊNDICE A'), { x: M, y: y, size: 13, font: fontBold, color: cPrimaryDark });
+      y -= 20;
+      p1.drawText(toWinAnsi('FORMULÁRIO DE REQUISIÇÃO DE VALIDAÇÃO DE ATIVIDADES COMPLEMENTARES'), { x: M, y: y, size: 11.5, font: fontBold, color: cDark });
+      y -= 10;
+      p1.drawLine({ start: { x: M, y: y }, end: { x: A4_W - M, y: y }, thickness: 1, color: cBorder });
+      y -= 34;
+
+      var reqParagraph =
+        'Eu, ' + studentName + ', nº de matrícula ' + studentMat + ', discente regularmente matriculado(a) no ' +
+        'Curso de Engenharia de Minas, venho solicitar a validação da(s) Atividade(s) Complementar(es) ' +
+        'descrita(s) no Apêndice B, para fins de contabilização de carga horária, conforme os critérios ' +
+        'estabelecidos na Regulamentação das Atividades Complementares do Curso de Engenharia de Minas ' +
+        'da Universidade Federal de Alfenas (Resolução CCEM nº 1/2023).';
+
+      var reqLines = wrapText(reqParagraph, font, 11.2, CONTENT_W);
+      reqLines.forEach(function (ln) {
+        p1.drawText(ln, { x: M, y: y, size: 11.2, font: font, color: cDark });
+        y -= 19;
+      });
+
+      y -= 18;
+      // Quadro resumo preliminar
+      p1.drawRectangle({ x: M, y: y - 102, width: CONTENT_W, height: 102, color: cPrimarySoft, borderColor: cBorder, borderWidth: 1 });
+      p1.drawText(toWinAnsi('RESUMO PRELIMINAR DA SOLICITAÇÃO (CONFORME APÊNDICE B)'), { x: M + 14, y: y - 22, size: 9.5, font: fontBold, color: cPrimaryDark });
+      p1.drawText(toWinAnsi('Grupo 1 (Formação Social, Humana e Cultural): ' + fmtHours(calc.totals[1]) + ' h'), { x: M + 14, y: y - 42, size: 9.5, font: font, color: cText });
+      p1.drawText(toWinAnsi('Grupo 2 (Cunho Comunitário e Interesse Coletivo): ' + fmtHours(calc.totals[2]) + ' h'), { x: M + 14, y: y - 58, size: 9.5, font: font, color: cText });
+      p1.drawText(toWinAnsi('Grupo 3 (Formação Acadêmica e Profissional): ' + fmtHours(calc.totals[3]) + ' h'), { x: M + 14, y: y - 74, size: 9.5, font: font, color: cText });
+      p1.drawText(
+        toWinAnsi('TOTAL GERAL SOLICITADO: ' + fmtHours(calc.geral) + ' h    |    Certificados anexados: ' + ordered.length),
+        { x: M + 14, y: y - 92, size: 10, font: fontBold, color: cPrimaryDark }
+      );
+
+      y -= 146;
+      p1.drawText(toWinAnsi('Poços de Caldas, ' + dateStr + '.'), { x: M, y: y, size: 11, font: font, color: cDark });
+
+      y -= 66;
+      p1.drawLine({ start: { x: M + 80, y: y }, end: { x: A4_W - M - 80, y: y }, thickness: 0.9, color: cDark });
+      y -= 15;
+      p1.drawText(toWinAnsi('Assinatura: ' + studentName), { x: M + 80, y: y, size: 10, font: fontBold, color: cDark });
+      y -= 14;
+      p1.drawText(toWinAnsi('Matrícula: ' + studentMat + ' (Declaração de conferência confirmada eletronicamente em ' + dateStr + ')'), { x: M + 80, y: y, size: 8.5, font: font, color: cMuted });
+
+      p1.drawText(toWinAnsi('Documento montado localmente no navegador para protocolo via SEI - Engenharia de Minas / UNIFAL-MG.'), {
+        x: M, y: 34, size: 8, font: font, color: cMuted
+      });
+
+      // ---------------------------------------------------------------------
+      // PÁGINAS SEGUINTES: APÊNDICE B COMPLETO (TABELA DE PONTUAÇÃO)
+      // ---------------------------------------------------------------------
+      var curPage = null;
+      var curY = 0;
+
+      // Colunas da tabela (largura total = CONTENT_W = 503.28)
+      var cols = [
+        { x: M,       w: 270, title: 'Descrição da Atividade', align: 'left' },
+        { x: M + 270, w: 62,  title: 'Horas/Part.',            align: 'center' },
+        { x: M + 332, w: 72,  title: 'Fator',                  align: 'center' },
+        { x: M + 404, w: 50,  title: 'Parcial',                align: 'right' },
+        { x: M + 454, w: 49.28, title: 'Nº Doc.',              align: 'center' }
+      ];
+
+      function newApbPage(isFirst) {
+        curPage = merged.addPage([A4_W, A4_H]);
+        curY = A4_H - 44;
+        if (isFirst) {
+          curPage.drawText(toWinAnsi('APÊNDICE B - TABELA DE PONTUAÇÃO DAS ATIVIDADES COMPLEMENTARES'), {
+            x: M, y: curY, size: 11, font: fontBold, color: cPrimaryDark
+          });
+          curY -= 15;
+          curPage.drawText(toWinAnsi('Discente: ' + studentName + '  |  Matrícula: ' + studentMat + '  |  Data: ' + dateStr), {
+            x: M, y: curY, size: 8.5, font: font, color: cMuted
+          });
+          curY -= 18;
+        } else {
+          curPage.drawText(toWinAnsi('APÊNDICE B - TABELA DE PONTUAÇÃO (continuação)'), {
+            x: M, y: curY, size: 9.5, font: fontBold, color: cPrimaryDark
+          });
+          curY -= 18;
+        }
+      }
+
+      function drawTableHeader(groupTitle) {
+        if (curY < 110) newApbPage(false);
+        // Faixa do Grupo
+        curPage.drawRectangle({ x: M, y: curY - 18, width: CONTENT_W, height: 18, color: cPrimary });
+        curPage.drawText(toWinAnsi(groupTitle), { x: M + 6, y: curY - 13, size: 8.8, font: fontBold, color: cWhite });
+        curY -= 18;
+        // Cabeçalho de colunas
+        curPage.drawRectangle({ x: M, y: curY - 16, width: CONTENT_W, height: 16, color: cPrimarySoft, borderColor: cBorder, borderWidth: 0.6 });
+        cols.forEach(function (c) {
+          curPage.drawText(toWinAnsi(c.title), { x: c.x + 4, y: curY - 11.5, size: 7.5, font: fontBold, color: cPrimaryDark });
+        });
+        curY -= 16;
+      }
+
+      newApbPage(true);
+
+      [1, 2, 3].forEach(function (g) {
+        drawTableHeader(GROUPS[g]);
+
+        RULES.filter(function (r) { return r.g === g; }).forEach(function (r) {
+          var matching = ordered.filter(function (it) { return it.ruleId === r.id; });
+          var baseSum = matching.reduce(function (s, it) { return s + (parseFloat(it.value) || 0); }, 0);
+          var scoreSum = matching.reduce(function (s, it) { return s + it.score; }, 0);
+          var docsStr = matching.map(function (it) { return docNumberById[it.id]; }).join(', ');
+
+          var descText = r.roman + ' - ' + r.desc;
+          var descLines = wrapText(descText, font, 7.6, cols[0].w - 8);
+          var docLines = wrapText(docsStr || '-', font, 7.4, cols[4].w - 6);
+          var lineCount = Math.max(descLines.length, docLines.length, 1);
+          var rowH = Math.max(17, lineCount * 10 + 7);
+
+          if (curY - rowH < 52) {
+            newApbPage(false);
+            drawTableHeader(GROUPS[g] + ' (cont.)');
+          }
+
+          var rowBg = matching.length ? PDFLib.rgb(240 / 255, 249 / 255, 255 / 255) : cWhite;
+          curPage.drawRectangle({ x: M, y: curY - rowH, width: CONTENT_W, height: rowH, color: rowBg, borderColor: cBorder, borderWidth: 0.5 });
+
+          // Linhas verticais
+          for (var ci = 1; ci < cols.length; ci++) {
+            curPage.drawLine({ start: { x: cols[ci].x, y: curY }, end: { x: cols[ci].x, y: curY - rowH }, thickness: 0.4, color: cBorder });
+          }
+
+          var useFont = matching.length ? fontBold : font;
+          descLines.forEach(function (ln, li) {
+            curPage.drawText(ln, { x: cols[0].x + 4, y: curY - 10 - (li * 10), size: 7.5, font: useFont, color: cDark });
+          });
+
+          var baseText = matching.length ? toWinAnsi(fmtHours(baseSum) + ' ' + r.unitHint) : '-';
+          curPage.drawText(baseText, { x: cols[1].x + 4, y: curY - 11, size: 7.4, font: useFont, color: cText });
+
+          curPage.drawText(toWinAnsi(r.fLabel), { x: cols[2].x + 4, y: curY - 11, size: 7.2, font: font, color: cText });
+
+          var scoreText = matching.length ? toWinAnsi(fmtHours(scoreSum) + ' h') : '0,0';
+          curPage.drawText(scoreText, { x: cols[3].x + 4, y: curY - 11, size: 7.5, font: useFont, color: matching.length ? cPrimaryDark : cMuted });
+
+          docLines.forEach(function (ln, li) {
+            curPage.drawText(ln, { x: cols[4].x + 4, y: curY - 10 - (li * 9.5), size: 7.3, font: useFont, color: cPrimaryDark });
+          });
+
+          curY -= rowH;
+        });
+
+        // Linha de subtotal do grupo
+        if (curY - 22 < 52) newApbPage(false);
+        curPage.drawRectangle({ x: M, y: curY - 19, width: CONTENT_W, height: 19, color: cPrimarySoft, borderColor: cBorder, borderWidth: 0.6 });
+        curPage.drawText(toWinAnsi('Subtotal Grupo ' + g), { x: cols[0].x + 6, y: curY - 13, size: 8.3, font: fontBold, color: cPrimaryDark });
+        curPage.drawText(toWinAnsi(fmtHours(calc.totals[g]) + ' h'), { x: cols[3].x + 4, y: curY - 13, size: 8.3, font: fontBold, color: cPrimaryDark });
+        curY -= 28;
+      });
+
+      // Linha de Total Geral
+      if (curY - 28 < 52) newApbPage(false);
+      curPage.drawRectangle({ x: M, y: curY - 24, width: CONTENT_W, height: 24, color: cPrimary });
+      curPage.drawText(toWinAnsi('TOTAL GERAL DE ATIVIDADES COMPLEMENTARES'), { x: M + 8, y: curY - 15.5, size: 9.2, font: fontBold, color: cWhite });
+      curPage.drawText(toWinAnsi(fmtHours(calc.geral) + ' h'), { x: cols[3].x + 4, y: curY - 15.5, size: 9.5, font: fontBold, color: cWhite });
+
+      updateProgress('Apêndices prontos. Anexando certificados...', 22);
+
+      // ---------------------------------------------------------------------
+      // DIVISÓRIAS NUMERADAS + MERGE DOS CERTIFICADOS PDF
+      // ---------------------------------------------------------------------
+      for (var i = 0; i < ordered.length; i++) {
+        var docItem = ordered[i];
+        var docNum = docNumberById[docItem.id];
+        var rule = RULE_MAP[docItem.ruleId] || RULE_MAP.REVISAR;
+        var pct = 22 + ((i + 1) / Math.max(1, ordered.length)) * 70;
+        updateProgress('Mesclando Documento ' + docNum + '/' + ordered.length + ': ' + docItem.name, pct);
+
+        // Página divisória discreta
+        var divPage = merged.addPage([A4_W, A4_H]);
+        divPage.drawRectangle({ x: M, y: 390, width: 6, height: 150, color: cPrimary });
+        divPage.drawText(toWinAnsi('DOCUMENTO ' + docNum), { x: M + 20, y: 512, size: 22, font: fontBold, color: cPrimary });
+        divPage.drawText(toWinAnsi(GROUPS[rule.g] || 'Atividade Complementar'), { x: M + 20, y: 486, size: 10.5, font: fontBold, color: cMuted });
+
+        var itemDescLines = wrapText(rule.id + ' - ' + rule.desc, fontBold, 11, CONTENT_W - 24);
+        var dy = 460;
+        itemDescLines.slice(0, 3).forEach(function (ln) {
+          divPage.drawText(ln, { x: M + 20, y: dy, size: 11, font: fontBold, color: cDark });
+          dy -= 16;
+        });
+
+        divPage.drawText(
+          toWinAnsi('Base informada: ' + fmtHours(docItem.value) + ' ' + rule.unitHint + '   |   Fator: ' + rule.fLabel + '   |   Pontuação: ' + fmtHours(docItem.score) + ' h'),
+          { x: M + 20, y: dy - 8, size: 9.8, font: font, color: cPrimaryDark }
+        );
+        divPage.drawText(toWinAnsi('Arquivo original: ' + docItem.name), { x: M + 20, y: dy - 26, size: 9.2, font: font, color: cText });
+        divPage.drawText(toWinAnsi('Discente: ' + studentName + ' (' + studentMat + ')'), { x: M + 20, y: 396, size: 8.8, font: font, color: cMuted });
+
+        try {
+          var srcPdf = await PDFLib.PDFDocument.load(docItem.bytes, { ignoreEncryption: true });
+          var pageIndices = srcPdf.getPageIndices();
+          var copiedPages = await merged.copyPages(srcPdf, pageIndices);
+          copiedPages.forEach(function (pg) { merged.addPage(pg); });
+        } catch (err) {
+          console.error('Falha ao mesclar:', docItem.name, err);
+          var errPage = merged.addPage([A4_W, A4_H]);
+          errPage.drawText(toWinAnsi('AVISO: NÃO FOI POSSÍVEL MESCLAR ESTE PDF AUTOMATICAMENTE'), { x: M, y: 720, size: 12, font: fontBold, color: PDFLib.rgb(0.7, 0.1, 0.1) });
+          errPage.drawText(toWinAnsi('Documento ' + docNum + ' - Arquivo: ' + docItem.name), { x: M, y: 694, size: 10.5, font: fontBold, color: cDark });
+          errPage.drawText(toWinAnsi('Este certificado provavelmente possui restrição de criptografia/assinatura que impede mesclagem.'), { x: M, y: 670, size: 10, font: font, color: cText });
+          errPage.drawText(toWinAnsi('Anexe o arquivo original separadamente no processo SEI, informando sua referência como Documento ' + docNum + '.'), { x: M, y: 652, size: 10, font: font, color: cText });
+        }
+      }
+
+      updateProgress('Finalizando e salvando PDF único...', 96);
+      var outBytes = await merged.save();
+      var blob = new Blob([outBytes], { type: 'application/pdf' });
+      var dlUrl = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      var safeMat = studentMat.replace(/[^a-zA-Z0-9_-]/g, '_');
+      link.href = dlUrl;
+      link.download = 'Requerimento_AC_SEI_' + safeMat + '.pdf';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(function () { URL.revokeObjectURL(dlUrl); }, 5000);
+
+      stopProgress('PDF único gerado com sucesso!');
+      statusEl.textContent = 'PDF único baixado ("Requerimento_AC_SEI_' + safeMat + '.pdf"), pronto para protocolo no SEI.';
+    } catch (err) {
+      console.error('Erro geral na geração do PDF:', err);
+      stopProgress('Erro ao gerar PDF');
+      statusEl.textContent = 'Ocorreu um erro ao montar o PDF: ' + (err && err.message ? err.message : err);
+      alert('Erro ao gerar o PDF único: ' + (err && err.message ? err.message : err));
+    } finally {
+      syncControls();
+    }
+  });
+
+  // Inicialização
+  renderAppendixBPreview({ totals: { 1: 0, 2: 0, 3: 0 }, geral: 0, includedCount: 0 });
+  syncControls();
+})();
+</script>
+</body>
+</html>
