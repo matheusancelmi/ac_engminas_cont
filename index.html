@@ -55,7 +55,7 @@
       padding: 20px 16px 56px;
     }
 
-    /* --- TOPO INSTITUCIONAL (NÃO FIXO) --- */
+    /* --- TOPO INSTITUCIONAL --- */
     .unifal-ac-topbar {
       background: linear-gradient(135deg, var(--ac-primary-dark) 0%, var(--ac-primary) 100%);
       color: #ffffff;
@@ -196,6 +196,13 @@
       margin-bottom: 16px;
     }
 
+    .unifal-ac-grid-3 {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
     .unifal-ac-field label {
       display: block;
       font-size: 0.82rem;
@@ -205,6 +212,7 @@
     }
 
     .unifal-ac-field input[type="text"],
+    .unifal-ac-field input[type="month"],
     .unifal-ac-table select,
     .unifal-ac-table input[type="number"] {
       width: 100%;
@@ -219,6 +227,7 @@
     }
 
     .unifal-ac-field input[type="text"]:focus,
+    .unifal-ac-field input[type="month"]:focus,
     .unifal-ac-table select:focus,
     .unifal-ac-table input[type="number"]:focus {
       outline: none;
@@ -235,7 +244,7 @@
       padding: 30px 20px;
       text-align: center;
       cursor: pointer;
-      transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.15s ease;
+      transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
       user-select: none;
     }
 
@@ -245,9 +254,20 @@
       background: var(--ac-primary-soft);
     }
 
+    .unifal-ac-dropzone.is-page-drag {
+      border-color: var(--ac-primary);
+      box-shadow: 0 0 0 3px rgba(41, 128, 185, 0.12);
+    }
+
     .unifal-ac-dropzone.is-dragover {
       transform: scale(1.005);
-      box-shadow: 0 0 0 4px rgba(41, 128, 185, 0.14);
+      box-shadow: 0 0 0 4px rgba(41, 128, 185, 0.22);
+    }
+
+    /* Evita que filhos internos (ícone, spans, botões) disparem dragleave ou bloqueiem o drop */
+    .unifal-ac-dropzone.is-dragover *,
+    .unifal-ac-dropzone.is-page-drag * {
+      pointer-events: none;
     }
 
     .unifal-ac-dropzone-icon {
@@ -299,21 +319,14 @@
       color: var(--ac-primary-dark);
     }
 
-    .unifal-ac-ocr-opt {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 0.84rem;
+    .unifal-ac-ocr-badge {
+      font-size: 0.8rem;
       color: var(--ac-muted);
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .unifal-ac-ocr-opt input {
-      accent-color: var(--ac-primary);
-      width: 16px;
-      height: 16px;
-      cursor: pointer;
+      background: var(--ac-surface-alt);
+      border: 1px solid var(--ac-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
     }
 
     /* --- BARRA DE PROGRESSO + CONTADOR DE TEMPO --- */
@@ -463,6 +476,34 @@
       line-height: 1.35;
     }
 
+    .unifal-ac-snippet-details {
+      margin-top: 5px;
+      font-size: 0.75rem;
+      color: var(--ac-muted);
+    }
+
+    .unifal-ac-snippet-details summary {
+      cursor: pointer;
+      color: var(--ac-primary-dark);
+      font-weight: 600;
+      user-select: none;
+    }
+
+    .unifal-ac-snippet-box {
+      margin-top: 4px;
+      padding: 6px 8px;
+      background: #ffffff;
+      border: 1px solid var(--ac-border);
+      border-radius: 6px;
+      max-height: 90px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      color: var(--ac-text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
     .unifal-ac-tag {
       display: inline-block;
       font-size: 0.71rem;
@@ -473,6 +514,18 @@
       margin-right: 4px;
     }
 
+    .unifal-ac-tag-alert { background: #fee2e2; color: #991b1b; }
+    .unifal-ac-tag-multi { background: #ede9fe; color: #5b21b6; }
+    .unifal-ac-alert-list {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.76rem;
+      color: #991b1b;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .unifal-ac-tag-ok { background: var(--ac-ok-bg); color: var(--ac-ok-fg); }
     .unifal-ac-tag-warn { background: #fde68a; color: #78350f; }
     .unifal-ac-tag-ocr { background: #dbeafe; color: #1e40af; }
     .unifal-ac-tag-dup { background: var(--ac-err-bg); color: var(--ac-err-fg); }
@@ -645,7 +698,7 @@
     }
 
     @media (max-width: 720px) {
-      .unifal-ac-grid-2 { grid-template-columns: 1fr; }
+      .unifal-ac-grid-2, .unifal-ac-grid-3 { grid-template-columns: 1fr; }
       .unifal-ac-card { padding: 16px; }
       .unifal-ac-topbar { padding: 18px; }
     }
@@ -679,10 +732,11 @@
       <path d="M9 12l2 2 4-4"></path>
     </svg>
     <p>
-      <strong>Privacidade e caráter preliminar:</strong> a leitura dos certificados em PDF, a classificação pelo
-      Apêndice B e a montagem do arquivo PDF único para protocolo no SEI ocorrem <strong>100% localmente no seu
-      navegador</strong>. Nenhum documento ou dado pessoal é enviado a servidores externos. Confira sempre os
-      valores extraídos; a validação oficial compete à Comissão de Atividades Complementares.
+      <strong>Privacidade e caráter preliminar:</strong> a leitura dos certificados em PDF (com OCR automático
+      para documentos escaneados), a classificação pelo Apêndice B e a montagem do arquivo PDF único para protocolo
+      no SEI ocorrem <strong>100% localmente no seu navegador</strong>. Nenhum documento ou dado pessoal é enviado
+      a servidores externos. Confira sempre os valores extraídos; a validação oficial compete à Comissão de
+      Atividades Complementares.
     </p>
   </div>
 
@@ -693,7 +747,7 @@
       Identificação do discente e depósito dos certificados (somente PDF)
     </h2>
 
-    <div class="unifal-ac-grid-2">
+    <div class="unifal-ac-grid-3">
       <div class="unifal-ac-field">
         <label for="ac-nome">Nome completo *</label>
         <input type="text" id="ac-nome" placeholder="Ex.: Maria Clara de Oliveira" autocomplete="name">
@@ -701,6 +755,10 @@
       <div class="unifal-ac-field">
         <label for="ac-matricula">Número de matrícula *</label>
         <input type="text" id="ac-matricula" placeholder="Ex.: 2023.1.00000.0">
+      </div>
+      <div class="unifal-ac-field">
+        <label for="ac-ingresso">Ingresso no curso (opcional)</label>
+        <input type="month" id="ac-ingresso" title="Usado para alertar certificados anteriores à matrícula no curso">
       </div>
     </div>
 
@@ -712,8 +770,8 @@
           <line x1="12" y1="3" x2="12" y2="15"></line>
         </svg>
       </div>
-      <span class="unifal-ac-dropzone-title">Arraste e solte seus certificados em PDF aqui</span>
-      <span class="unifal-ac-dropzone-sub">Somente arquivos <strong>.pdf</strong> são aceitos (você pode arrastar arquivos soltos ou uma pasta inteira)</span>
+      <span class="unifal-ac-dropzone-title" id="ac-dropzone-title">Arraste e solte seus certificados em PDF aqui</span>
+      <span class="unifal-ac-dropzone-sub">Somente arquivos <strong>.pdf</strong> são aceitos (arquivos soltos ou pasta inteira)</span>
       <div class="unifal-ac-dropzone-btns">
         <button type="button" id="ac-btn-select-files" class="unifal-ac-btn">Selecionar PDFs</button>
         <button type="button" id="ac-btn-select-folder" class="unifal-ac-btn unifal-ac-btn-secondary">Selecionar pasta</button>
@@ -725,10 +783,7 @@
 
     <div class="unifal-ac-status-row">
       <div id="ac-status" class="unifal-ac-status">Aguardando envio dos certificados em PDF.</div>
-      <label class="unifal-ac-ocr-opt" for="ac-enable-ocr" title="Lê PDFs escaneados como imagem usando OCR no navegador (requer internet na 1ª vez)">
-        <input type="checkbox" id="ac-enable-ocr" checked>
-        <span>Ativar OCR automático para PDFs escaneados</span>
-      </label>
+      <span class="unifal-ac-ocr-badge">OCR automático sempre ativo</span>
     </div>
 
     <div id="ac-progress-wrap" class="unifal-ac-progress-wrap" aria-live="polite">
@@ -843,92 +898,82 @@
 
   var RULES = [
     // GRUPO 1
-    { id: 'G1-I',   g: 1, roman: 'I',   desc: 'Participação em atividades esportivas.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',                  unitHint: 'h (CH)',     t: [/jogos universitarios|\bjums?\b|\bjuma\b|competicao esportiva|campeonato|torneio|atletic|esportiv/], n: [] },
-    { id: 'G1-II',  g: 1, roman: 'II',  desc: 'Participação com aproveitamento em cursos de outros idiomas.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',                  unitHint: 'h (CH)',     t: [/\b(ingles|espanhol|frances|alemao|italiano|japones|mandarim|libras)\b|curso de idioma|lingua estrangeira/], n: [] },
-    { id: 'G1-III', g: 1, roman: 'III', desc: 'Atuação em atividades artísticas e culturais, tais como: música, teatro, coral, radioamadorismo e outras.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',                  unitHint: 'h (CH)',     t: [/\bmusica\b|teatro|\bcoral\b|radioamador|\bdanca\b|orquestra|artes (cenicas|visuais)|violao|\bcanto\b|atividade cultural|atividade artistica/], n: [] },
-    { id: 'G1-IV',  g: 1, roman: 'IV',  desc: 'Participação efetiva na organização de exposições ou seminários de caráter artístico ou cultural.', mode: 'unit', hours: 20,   fLabel: '20 h / participação',     unitHint: 'part.',      t: [/organizacao|organizador|comissao organizadora/, /artistic|cultural/], n: [] },
-    { id: 'G1-V',   g: 1, roman: 'V',   desc: 'Participação como expositor em eventos de caráter artístico ou cultural.', mode: 'unit', hours: 10,   fLabel: '10 h / participação',     unitHint: 'part.',      t: [/expositor|expos(to|ta|icao)|exibiu/, /artistic|cultural/], n: [] },
+    { id: 'G1-I',   g: 1, roman: 'I',   desc: 'Participação em atividades esportivas.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',              unitHint: 'h (CH)' },
+    { id: 'G1-II',  g: 1, roman: 'II',  desc: 'Participação com aproveitamento em cursos de outros idiomas.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',              unitHint: 'h (CH)' },
+    { id: 'G1-III', g: 1, roman: 'III', desc: 'Atuação em atividades artísticas e culturais, tais como: música, teatro, coral, radioamadorismo e outras.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',              unitHint: 'h (CH)' },
+    { id: 'G1-IV',  g: 1, roman: 'IV',  desc: 'Participação efetiva na organização de exposições ou seminários de caráter artístico ou cultural.', mode: 'unit', hours: 20,   fLabel: '20 h / participação', unitHint: 'part.' },
+    { id: 'G1-V',   g: 1, roman: 'V',   desc: 'Participação como expositor em eventos de caráter artístico ou cultural.', mode: 'unit', hours: 10,   fLabel: '10 h / participação', unitHint: 'part.' },
 
     // GRUPO 2
-    { id: 'G2-I',   g: 2, roman: 'I',   desc: 'Participação efetiva em Diretórios ou Centros Acadêmicos e Entidades de Classe.', mode: 'sem',  hours: 25,   fLabel: '25 h / semestre',         unitHint: 'sem.',       t: [/centro academico|diretorio academico|diretorio central|entidade de classe|\bcaem\b|\bdce\b/], n: [/externo/] },
-    { id: 'G2-II',  g: 2, roman: 'II',  desc: 'Participação efetiva em Conselhos e Colegiados internos da UNIFAL-MG.', mode: 'sem',  hours: 25,   fLabel: '25 h / semestre',         unitHint: 'sem.',       t: [/(conselho|colegiado|congregacao|camara|nde|cepe|consuni)|representante (discente|estudantil)|representacao (discente|estudantil)/], n: [/externo/] },
-    { id: 'G2-III', g: 2, roman: 'III', desc: 'Participação efetiva em Diretórios, Entidades de Classe, Conselhos e Colegiados externos à UNIFAL-MG, partidos políticos, movimentos sociais, ONGs, entre outros.', mode: 'sem',  hours: 25,   fLabel: '25 h / semestre',         unitHint: 'sem.',       t: [/\bongs?\b|organizacao nao[- ]governamental|movimento social|partido politico|(conselho|colegiado|entidade de classe).*extern/], n: [] },
-    { id: 'G2-IV',  g: 2, roman: 'IV',  desc: 'Participação efetiva em serviço voluntário como estabelecido na Lei Federal 9.608/1998.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',                  unitHint: 'h (CH)',     t: [/9\.?608|servico voluntario|trabalho voluntario|voluntari/], n: [/pta|tutorial|reforco|cursinho|extensao/] },
-    { id: 'G2-V',   g: 2, roman: 'V',   desc: 'Participação em atividades beneficentes.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',                  unitHint: 'h (CH)',     t: [/beneficent|campanha (de|do|da) (arrecadacao|agasalho|doacao|solidaria)|acao solidaria|doacao de sangue/], n: [] },
-    { id: 'G2-VI',  g: 2, roman: 'VI',  desc: 'Atuação como instrutor em palestras técnicas, seminários, cursos da área específica não remunerados, de interesse da sociedade.', mode: 'unit', hours: 6,    fLabel: '6 h / evento',            unitHint: 'evento(s)',  t: [/instrutor|ministrante|ministrou|palestrante|facilitador/], n: [] },
-    { id: 'G2-VII', g: 2, roman: 'VII', desc: 'Engajamento como docente não remunerado em cursos preparatórios e de reforço escolar.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',                  unitHint: 'h (CH)',     t: [/reforco escolar|cursinho|curso preparatorio|docente nao remunerado|professor voluntario/], n: [] },
-    { id: 'G2-VIII',g: 2, roman: 'VIII',desc: 'Participação em projetos de extensão, não remunerados, e de interesse social.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',                  unitHint: 'h (CH)',     t: [/projeto de extensao|acao de extensao|programa de extensao|extensao universitaria|\bcaex\b/], n: [], gen: true },
-    { id: 'G2-IX',  g: 2, roman: 'IX',  desc: 'Participação como voluntário em projetos e atividades coordenadas por Programa Tutorial Acadêmico (PTA) ou similares.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',                  unitHint: 'h (CH)',     t: [/\bpta\b|programa tutorial academico/], n: [] },
-    { id: 'G2-X',   g: 2, roman: 'X',   desc: 'Participação em Programa de Educação Tutorial (PET).', mode: 'sem',  hours: 25,   fLabel: '25 h / semestre',         unitHint: 'sem.',       t: [/\bpet\b|programa de educacao tutorial/], n: [] },
-    { id: 'G2-XI',  g: 2, roman: 'XI',  desc: 'Participação na Avaliação Institucional da UNIFAL-MG promovida pela Comissão Própria de Avaliação (CPA).', mode: 'unit', hours: 1,    fLabel: '1 h / participação',      unitHint: 'part.',      t: [/avaliacao institucional|\bcpa\b|comissao propria de avaliacao/], n: [] },
+    { id: 'G2-I',   g: 2, roman: 'I',   desc: 'Participação efetiva em Diretórios ou Centros Acadêmicos e Entidades de Classe.', mode: 'sem',  hours: 25,   fLabel: '25 h / semestre',     unitHint: 'sem.' },
+    { id: 'G2-II',  g: 2, roman: 'II',  desc: 'Participação efetiva em Conselhos e Colegiados internos da UNIFAL-MG.', mode: 'sem',  hours: 25,   fLabel: '25 h / semestre',     unitHint: 'sem.' },
+    { id: 'G2-III', g: 2, roman: 'III', desc: 'Participação efetiva em Diretórios, Entidades de Classe, Conselhos e Colegiados externos à UNIFAL-MG, partidos políticos, movimentos sociais, ONGs, entre outros.', mode: 'sem',  hours: 25,   fLabel: '25 h / semestre',     unitHint: 'sem.' },
+    { id: 'G2-IV',  g: 2, roman: 'IV',  desc: 'Participação efetiva em serviço voluntário como estabelecido na Lei Federal 9.608/1998.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',              unitHint: 'h (CH)' },
+    { id: 'G2-V',   g: 2, roman: 'V',   desc: 'Participação em atividades beneficentes.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',              unitHint: 'h (CH)' },
+    { id: 'G2-VI',  g: 2, roman: 'VI',  desc: 'Atuação como instrutor em palestras técnicas, seminários, cursos da área específica não remunerados, de interesse da sociedade.', mode: 'unit', hours: 6,    fLabel: '6 h / evento',        unitHint: 'evento(s)' },
+    { id: 'G2-VII', g: 2, roman: 'VII', desc: 'Engajamento como docente não remunerado em cursos preparatórios e de reforço escolar.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',              unitHint: 'h (CH)' },
+    { id: 'G2-VIII',g: 2, roman: 'VIII',desc: 'Participação em projetos de extensão, não remunerados, e de interesse social.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',              unitHint: 'h (CH)' },
+    { id: 'G2-IX',  g: 2, roman: 'IX',  desc: 'Participação como voluntário em projetos e atividades coordenadas por Programa Tutorial Acadêmico (PTA) ou similares.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',              unitHint: 'h (CH)' },
+    { id: 'G2-X',   g: 2, roman: 'X',   desc: 'Participação em Programa de Educação Tutorial (PET).', mode: 'sem',  hours: 25,   fLabel: '25 h / semestre',     unitHint: 'sem.' },
+    { id: 'G2-XI',  g: 2, roman: 'XI',  desc: 'Participação na Avaliação Institucional da UNIFAL-MG promovida pela Comissão Própria de Avaliação (CPA).', mode: 'unit', hours: 1,    fLabel: '1 h / participação',  unitHint: 'part.' },
 
     // GRUPO 3
-    { id: 'G3-I',   g: 3, roman: 'I',   desc: 'Participação em cursos extraordinários da sua área de formação, de fundamento científico ou de gestão.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',                  unitHint: 'h (CH)',     t: [/curso|minicurso|oficina|capacitacao|treinamento|mooc|bootcamp|certificado de conclusao/], n: [], gen: true },
-    { id: 'G3-II',  g: 3, roman: 'II',  desc: 'Participação em palestras internas ou externas à UNIFAL-MG.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',                  unitHint: 'h (CH)',     t: [/palestra|webinar|mesa[- ]redonda|roda de conversa|aula magna/], n: [], gen: true },
-    { id: 'G3-III', g: 3, roman: 'III', desc: 'Participação em simpósios, congressos ou seminários técnico-científicos de caráter local ou regional.', mode: 'unit', hours: 15,   fLabel: '15 h / participação',     unitHint: 'part.',      t: [/simposio|congresso|seminario|encontro|jornada|semana (academica|de|da|do)|forum|coloquio|workshop|siepe/], n: [], gen: true },
-    { id: 'G3-IV',  g: 3, roman: 'IV',  desc: 'Participação em simpósios, congressos ou seminários técnico-científicos de caráter nacional ou internacional.', mode: 'unit', hours: 30,   fLabel: '30 h / participação',     unitHint: 'part.',      t: [/simposio|congresso|seminario|encontro|forum|workshop/, /internacional|nacional|brasileir[oa]|mundial|world|international/], n: [] },
-    { id: 'G3-V',   g: 3, roman: 'V',   desc: 'Participação como apresentador de trabalhos em simpósios, congressos ou seminários técnico-científicos de caráter local ou regional.', mode: 'unit', hours: 15,   fLabel: '15 h / participação',     unitHint: 'part.',      t: [/apresentacao (de trabalho|oral)|apresentou|apresentador|comunicacao oral|poster|banner|trabalho apresentado|\bpainel\b/], n: [], gen: true },
-    { id: 'G3-VI',  g: 3, roman: 'VI',  desc: 'Participação como apresentador de trabalhos em simpósios, congressos ou seminários técnico-científicos de caráter nacional ou internacional.', mode: 'unit', hours: 30,   fLabel: '30 h / participação',     unitHint: 'part.',      t: [/apresentacao (de trabalho|oral)|apresentou|apresentador|comunicacao oral|poster|trabalho apresentado/, /internacional|nacional|brasileir[oa]|international/], n: [] },
-    { id: 'G3-VII', g: 3, roman: 'VII', desc: 'Participação em programa de iniciação científica ou tecnológica.', mode: 'sem',  hours: 50,   fLabel: '50 h / semestre',         unitHint: 'sem.',       t: [/iniciacao (cientifica|tecnologica)|\bpibic\b|\bpibiti\b|\bpivic\b|\bprobic\b|\bpibict\b|\bpic\b/], n: [] },
-    { id: 'G3-VIII',g: 3, roman: 'VIII',desc: 'Participação como expositor em seções técnico-científicas de caráter local ou regional.', mode: 'unit', hours: 15,   fLabel: '15 h / evento',           unitHint: 'evento(s)',  t: [/expositor|estande|\bstand\b/], n: [/artistic|cultural/], gen: true },
-    { id: 'G3-IX',  g: 3, roman: 'IX',  desc: 'Participação como expositor em seções técnico-científicas de caráter nacional ou internacional.', mode: 'unit', hours: 30,   fLabel: '30 h / evento',           unitHint: 'evento(s)',  t: [/expositor|estande|\bstand\b/, /internacional|nacional|brasileir[oa]/], n: [/artistic|cultural/] },
-    { id: 'G3-X',   g: 3, roman: 'X',   desc: 'Participação efetiva na organização de exposições, semanas temáticas ou seminários de caráter acadêmico.', mode: 'unit', hours: 30,   fLabel: '30 h / participação',     unitHint: 'part.',      t: [/organizacao|organizador|comissao organizadora/, /semana|exposicao|academico|tematica/], n: [/artistic|cultural/] },
-    { id: 'G3-XI',  g: 3, roman: 'XI',  desc: 'Participação efetiva na organização de simpósios, congressos ou seminários técnico-científicos de caráter local ou regional.', mode: 'unit', hours: 20,   fLabel: '20 h / participação',     unitHint: 'part.',      t: [/organizacao|organizador|comissao organizadora/, /simposio|congresso|seminario|cientific|siepe/], n: [], gen: true },
-    { id: 'G3-XII', g: 3, roman: 'XII', desc: 'Participação efetiva na organização de simpósios, congressos ou seminários técnico-científicos de caráter nacional ou internacional.', mode: 'unit', hours: 10,   fLabel: '10 h / participação',     unitHint: 'part.',      t: [/organizacao|organizador|comissao organizadora/, /simposio|congresso|seminario|cientific/, /internacional|nacional|brasileir[oa]/], n: [] },
-    { id: 'G3-XIII',g: 3, roman: 'XIII',desc: 'Publicações em revistas técnicas, não-científicas com registro de ISSN.', mode: 'unit', hours: 25,   fLabel: '25 h / publicação',       unitHint: 'pub.',       t: [/revista tecnica|magazine|boletim tecnico/, /\bissn\b|publicacao|artigo/], n: [] },
-    { id: 'G3-XIV', g: 3, roman: 'XIV', desc: 'Publicações em anais de eventos técnico-científicos ou em periódicos científicos de abrangência local ou regional.', mode: 'unit', hours: 25,   fLabel: '25 h / publicação',       unitHint: 'pub.',       t: [/publicacao|publicado|\banais\b|\bdoi\b|\bissn\b|periodico|artigo cientifico|resumo expandido/], n: [], gen: true },
-    { id: 'G3-XV',  g: 3, roman: 'XV',  desc: 'Publicações em anais de eventos técnico-científicos ou em periódicos científicos de abrangência nacional.', mode: 'unit', hours: 30,   fLabel: '30 h / publicação',       unitHint: 'pub.',       t: [/publicacao|publicado|\banais\b|\bdoi\b|\bissn\b|periodico|artigo/, /(?<!inter)nacional|brasileir[oa]/], n: [] },
-    { id: 'G3-XVI', g: 3, roman: 'XVI', desc: 'Publicações em anais de eventos técnico-científicos ou em periódicos científicos de abrangência internacional.', mode: 'unit', hours: 50,   fLabel: '50 h / publicação',       unitHint: 'pub.',       t: [/publicacao|publicado|\banais\b|\bdoi\b|\bissn\b|periodico|journal|article/, /internacional|international|elsevier|springer|mdpi|wiley/], n: [] },
-    { id: 'G3-XVII',g: 3, roman: 'XVII',desc: 'Estágio não obrigatório na área do curso.', mode: 'ch',   factor: 0.1, fLabel: 'CH x 0,1',                unitHint: 'h (CH)',     t: [/estagio/], n: [/estagio obrigatorio/] },
-    { id: 'G3-XVIII',g:3, roman: 'XVIII',desc:'Trabalho com vínculo empregatício, desde que na área do curso.', mode: 'ch',   factor: 0.1, fLabel: 'CH x 0,1',                unitHint: 'h (CH)',     t: [/vinculo empregaticio|contrato de trabalho|carteira de trabalho|trabalho remunerado|\bclt\b/], n: [] },
-    { id: 'G3-XIX', g: 3, roman: 'XIX', desc: 'Trabalho como empreendedor na área do curso.', mode: 'unit', hours: 50,   fLabel: '50 h / atividade',        unitHint: 'ativ.',      t: [/empreendedor|cnpj|mei\b|startup|socio[- ]administrador/], n: [] },
-    { id: 'G3-XX',  g: 3, roman: 'XX',  desc: 'Participação em visitas técnicas não relacionadas às unidades curriculares cursadas na UNIFAL-MG.', mode: 'unit', hours: 10,   fLabel: '10 h / visita',           unitHint: 'visita(s)',  t: [/visita tecnica/], n: [] },
-    { id: 'G3-XXI', g: 3, roman: 'XXI', desc: 'Participação em Empresas Juniores, Incubadoras Tecnológicas e afins.', mode: 'sem',  hours: 25,   fLabel: '25 h / semestre',         unitHint: 'sem.',       t: [/empresa junior|incubadora|movimento empresa junior|\bmej\b/], n: [/diretor|diretoria|presidente/] },
-    { id: 'G3-XXII',g: 3, roman: 'XXII',desc: 'Participação em diretoria de Empresas Juniores.', mode: 'sem',  hours: 60,   fLabel: '60 h / semestre',         unitHint: 'sem.',       t: [/diretor|diretoria|presidente|vice[- ]presidente/, /empresa junior/], n: [] },
-    { id: 'G3-XXIII',g:3, roman: 'XXIII',desc:'Participação em projetos interdisciplinares e grupos de pesquisa opcionais.', mode: 'sem',  hours: 25,   fLabel: '25 h / semestre',         unitHint: 'sem.',       t: [/grupo de pesquisa|projeto interdisciplinar|liga academica/], n: [] },
-    { id: 'G3-XXIV',g: 3, roman: 'XXIV',desc: 'Participação em atividades de monitoria de unidades curriculares do currículo do Curso.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',                  unitHint: 'h (CH)',     t: [/monitoria|\bmonitor(a)?\b/], n: [] },
+    { id: 'G3-I',   g: 3, roman: 'I',   desc: 'Participação em cursos extraordinários da sua área de formação, de fundamento científico ou de gestão.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',              unitHint: 'h (CH)' },
+    { id: 'G3-II',  g: 3, roman: 'II',  desc: 'Participação em palestras internas ou externas à UNIFAL-MG.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',              unitHint: 'h (CH)' },
+    { id: 'G3-III', g: 3, roman: 'III', desc: 'Participação em simpósios, congressos ou seminários técnico-científicos de caráter local ou regional.', mode: 'unit', hours: 15,   fLabel: '15 h / participação', unitHint: 'part.' },
+    { id: 'G3-IV',  g: 3, roman: 'IV',  desc: 'Participação em simpósios, congressos ou seminários técnico-científicos de caráter nacional ou internacional.', mode: 'unit', hours: 30,   fLabel: '30 h / participação', unitHint: 'part.' },
+    { id: 'G3-V',   g: 3, roman: 'V',   desc: 'Participação como apresentador de trabalhos em simpósios, congressos ou seminários técnico-científicos de caráter local ou regional.', mode: 'unit', hours: 15,   fLabel: '15 h / participação', unitHint: 'part.' },
+    { id: 'G3-VI',  g: 3, roman: 'VI',  desc: 'Participação como apresentador de trabalhos em simpósios, congressos ou seminários técnico-científicos de caráter nacional ou internacional.', mode: 'unit', hours: 30,   fLabel: '30 h / participação', unitHint: 'part.' },
+    { id: 'G3-VII', g: 3, roman: 'VII', desc: 'Participação em programa de iniciação científica ou tecnológica.', mode: 'sem',  hours: 50,   fLabel: '50 h / semestre',     unitHint: 'sem.' },
+    { id: 'G3-VIII',g: 3, roman: 'VIII',desc: 'Participação como expositor em seções técnico-científicas de caráter local ou regional.', mode: 'unit', hours: 15,   fLabel: '15 h / evento',       unitHint: 'evento(s)' },
+    { id: 'G3-IX',  g: 3, roman: 'IX',  desc: 'Participação como expositor em seções técnico-científicas de caráter nacional ou internacional.', mode: 'unit', hours: 30,   fLabel: '30 h / evento',       unitHint: 'evento(s)' },
+    { id: 'G3-X',   g: 3, roman: 'X',   desc: 'Participação efetiva na organização de exposições, semanas temáticas ou seminários de caráter acadêmico.', mode: 'unit', hours: 30,   fLabel: '30 h / participação', unitHint: 'part.' },
+    { id: 'G3-XI',  g: 3, roman: 'XI',  desc: 'Participação efetiva na organização de simpósios, congressos ou seminários técnico-científicos de caráter local ou regional.', mode: 'unit', hours: 20,   fLabel: '20 h / participação', unitHint: 'part.' },
+    { id: 'G3-XII', g: 3, roman: 'XII', desc: 'Participação efetiva na organização de simpósios, congressos ou seminários técnico-científicos de caráter nacional ou internacional.', mode: 'unit', hours: 10,   fLabel: '10 h / participação', unitHint: 'part.' },
+    { id: 'G3-XIII',g: 3, roman: 'XIII',desc: 'Publicações em revistas técnicas, não-científicas com registro de ISSN.', mode: 'unit', hours: 25,   fLabel: '25 h / publicação',   unitHint: 'pub.' },
+    { id: 'G3-XIV', g: 3, roman: 'XIV', desc: 'Publicações em anais de eventos técnico-científicos ou em periódicos científicos de abrangência local ou regional.', mode: 'unit', hours: 25,   fLabel: '25 h / publicação',   unitHint: 'pub.' },
+    { id: 'G3-XV',  g: 3, roman: 'XV',  desc: 'Publicações em anais de eventos técnico-científicos ou em periódicos científicos de abrangência nacional.', mode: 'unit', hours: 30,   fLabel: '30 h / publicação',   unitHint: 'pub.' },
+    { id: 'G3-XVI', g: 3, roman: 'XVI', desc: 'Publicações em anais de eventos técnico-científicos ou em periódicos científicos de abrangência internacional.', mode: 'unit', hours: 50,   fLabel: '50 h / publicação',   unitHint: 'pub.' },
+    { id: 'G3-XVII',g: 3, roman: 'XVII',desc: 'Estágio não obrigatório na área do curso.', mode: 'ch',   factor: 0.1, fLabel: 'CH x 0,1',            unitHint: 'h (CH)' },
+    { id: 'G3-XVIII',g:3, roman: 'XVIII',desc:'Trabalho com vínculo empregatício, desde que na área do curso.', mode: 'ch',   factor: 0.1, fLabel: 'CH x 0,1',            unitHint: 'h (CH)' },
+    { id: 'G3-XIX', g: 3, roman: 'XIX', desc: 'Trabalho como empreendedor na área do curso.', mode: 'unit', hours: 50,   fLabel: '50 h / atividade',    unitHint: 'ativ.' },
+    { id: 'G3-XX',  g: 3, roman: 'XX',  desc: 'Participação em visitas técnicas não relacionadas às unidades curriculares cursadas na UNIFAL-MG.', mode: 'unit', hours: 10,   fLabel: '10 h / visita',       unitHint: 'visita(s)' },
+    { id: 'G3-XXI', g: 3, roman: 'XXI', desc: 'Participação em Empresas Juniores, Incubadoras Tecnológicas e afins.', mode: 'sem',  hours: 25,   fLabel: '25 h / semestre',     unitHint: 'sem.' },
+    { id: 'G3-XXII',g: 3, roman: 'XXII',desc: 'Participação em diretoria de Empresas Juniores.', mode: 'sem',  hours: 60,   fLabel: '60 h / semestre',     unitHint: 'sem.' },
+    { id: 'G3-XXIII',g:3, roman: 'XXIII',desc:'Participação em projetos interdisciplinares e grupos de pesquisa opcionais.', mode: 'sem',  hours: 25,   fLabel: '25 h / semestre',     unitHint: 'sem.' },
+    { id: 'G3-XXIV',g: 3, roman: 'XXIV',desc: 'Participação em atividades de monitoria de unidades curriculares do currículo do Curso.', mode: 'ch',   factor: 1,   fLabel: 'CH x 1',              unitHint: 'h (CH)' },
 
     // FALLBACK PARA REVISÃO MANUAL
-    { id: 'REVISAR', g: 0, roman: '-', desc: 'Não classificado automaticamente (escolha o item do Apêndice B)', mode: 'manual', factor: 0, fLabel: 'Selecionar item', unitHint: '—', t: [], n: [], gen: true }
+    { id: 'REVISAR', g: 0, roman: '-', desc: 'Não classificado automaticamente (escolha o item do Apêndice B)', mode: 'manual', factor: 0, fLabel: 'Selecionar item', unitHint: '—' }
   ];
 
   var RULE_MAP = {};
   RULES.forEach(function (r) { RULE_MAP[r.id] = r; });
 
-  // Ordem de prioridade (mais específico primeiro)
-  var PRIORITY_ORDER = [
-    'G3-XXIV', 'G3-XXII', 'G3-XXI', 'G3-VII', 'G3-XVII', 'G3-XVIII', 'G3-XIX', 'G3-XX', 'G3-XXIII',
-    'G2-XI', 'G2-X', 'G2-IX', 'G2-VII', 'G2-III', 'G2-I', 'G2-II', 'G2-VI', 'G2-V', 'G2-IV',
-    'G1-IV', 'G1-V', 'G1-II', 'G1-I', 'G1-III',
-    'G3-XIII', 'G3-XVI', 'G3-XV', 'G3-XIV',
-    'G3-VI', 'G3-V', 'G3-IX', 'G3-VIII',
-    'G3-XII', 'G3-X', 'G3-XI',
-    'G2-VIII', 'G3-IV', 'G3-III', 'G3-II', 'G3-I'
-  ];
-
   // =========================================================================
   // 2. ELEMENTOS DE DOM E ESTADO
   // =========================================================================
-  var nomeEl        = document.getElementById('ac-nome');
-  var matEl         = document.getElementById('ac-matricula');
-  var dropzoneEl    = document.getElementById('ac-dropzone');
-  var btnSelectFile = document.getElementById('ac-btn-select-files');
-  var btnSelectDir  = document.getElementById('ac-btn-select-folder');
-  var fileInputEl   = document.getElementById('ac-file-input');
-  var folderInputEl = document.getElementById('ac-folder-input');
-  var enableOcrEl   = document.getElementById('ac-enable-ocr');
-  var statusEl      = document.getElementById('ac-status');
-  var progressWrap  = document.getElementById('ac-progress-wrap');
-  var progressLabel = document.getElementById('ac-progress-label');
-  var progressTimer = document.getElementById('ac-progress-timer');
-  var progressBar   = document.getElementById('ac-progress-bar');
-  var tbodyEl       = document.getElementById('ac-tbody');
-  var apbPreviewEl  = document.getElementById('ac-apb-preview');
-  var confirmEl     = document.getElementById('ac-confirm-class');
-  var btnRecalc     = document.getElementById('ac-btn-recalc');
-  var btnClear      = document.getElementById('ac-btn-clear');
-  var btnExportPdf  = document.getElementById('ac-export-pdf');
-  var exportHintEl  = document.getElementById('ac-export-hint');
+  var nomeEl          = document.getElementById('ac-nome');
+  var matEl           = document.getElementById('ac-matricula');
+  var ingressoEl      = document.getElementById('ac-ingresso');
+  var dropzoneEl      = document.getElementById('ac-dropzone');
+  var dropzoneTitleEl = document.getElementById('ac-dropzone-title');
+  var btnSelectFile   = document.getElementById('ac-btn-select-files');
+  var btnSelectDir    = document.getElementById('ac-btn-select-folder');
+  var fileInputEl     = document.getElementById('ac-file-input');
+  var folderInputEl   = document.getElementById('ac-folder-input');
+  var statusEl        = document.getElementById('ac-status');
+  var progressWrap    = document.getElementById('ac-progress-wrap');
+  var progressLabel   = document.getElementById('ac-progress-label');
+  var progressTimer   = document.getElementById('ac-progress-timer');
+  var progressBar     = document.getElementById('ac-progress-bar');
+  var tbodyEl         = document.getElementById('ac-tbody');
+  var apbPreviewEl    = document.getElementById('ac-apb-preview');
+  var confirmEl       = document.getElementById('ac-confirm-class');
+  var btnRecalc       = document.getElementById('ac-btn-recalc');
+  var btnClear        = document.getElementById('ac-btn-clear');
+  var btnExportPdf    = document.getElementById('ac-export-pdf');
+  var exportHintEl    = document.getElementById('ac-export-hint');
 
   var kpiG1    = document.getElementById('kpi-g1');
   var kpiG2    = document.getElementById('kpi-g2');
@@ -941,8 +986,9 @@
   var progressInterval = null;
   var progressStart = 0;
   var pdfWorkerReady = false;
-  var pdfDisableWorker = false;
   var ocrWorker = null;
+  var pageDragTimer = null;
+  var defaultDropTitle = 'Arraste e solte seus certificados em PDF aqui';
 
   // =========================================================================
   // 3. UTILITÁRIOS DE FORMATAÇÃO, BARRA DE PROGRESSO E SANITIZAÇÃO
@@ -960,16 +1006,22 @@
       .replace(/"/g, '&quot;');
   }
 
+  function collapseSpacedLetters(str) {
+    return String(str || '').replace(/\b(?:[a-zA-ZÀ-ÿ]\s){4,}[a-zA-ZÀ-ÿ]\b/g, function (m) {
+      return m.replace(/\s+/g, '');
+    });
+  }
+
   function normalizeText(str) {
-    return String(str || '')
+    return collapseSpacedLetters(str)
       .normalize('NFKD')
       .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
+      .replace(/[_\-]+/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
   }
 
-  // Garante compatibilidade com fontes padrão WinAnsi do pdf-lib (sem crash por Unicode raro)
   function toWinAnsi(str) {
     return String(str || '')
       .replace(/[\u2013\u2014]/g, '-')
@@ -1011,65 +1063,837 @@
   }
 
   // =========================================================================
-  // 4. HEURÍSTICAS DE CLASSIFICAÇÃO, HORAS E SEMESTRES
+  // 4. MOTOR DE CLASSIFICAÇÃO POR PONTUAÇÃO (APÊNDICE B — ENG. DE MINAS)
   // =========================================================================
-  function classifyText(normText) {
-    for (var i = 0; i < PRIORITY_ORDER.length; i++) {
-      var id = PRIORITY_ORDER[i];
-      var r = RULE_MAP[id];
-      if (!r || !r.t.length) continue;
-      var matchesAll = r.t.every(function (rx) { return rx.test(normText); });
-      var excluded = (r.n || []).some(function (rx) { return rx.test(normText); });
-      if (matchesAll && !excluded) {
-        return { ruleId: r.id, confidence: r.gen ? 'baixa' : 'alta' };
-      }
+  function detectScope(text) {
+    // Evita falso positivo de "International" / "Global" em nomes de escolas/palestras/projetos
+    var cleaned = String(text || '')
+      .replace(/\binternational business school\b/g, ' ')
+      .replace(/\bimpacto da globalizacao\b/g, ' ')
+      .replace(/\bglobalizacao\b/g, ' ')
+      .replace(/\bworld cleanup day\b/g, ' ')
+      .replace(/\bdia mundial da limpeza\b/g, ' ')
+      .replace(/\binternational mining games\b/g, ' ')
+      .replace(/\bjogos internacionais d[ae] mineracao\b/g, ' ')
+      .replace(/\bmuseu internacional dos desbravadores\b/g, ' ');
+
+    if (/\b(internacional|international|mundial|world|global conference|ibero[\s-]?american|latino[\s-]?american|sul[\s-]?american|elsevier|sciencedirect|springer|mdpi|wiley|exposibram|simexmin|journal of materials research|eph international journal)\b/.test(cleaned)) {
+      return 'internacional';
     }
-    return { ruleId: 'REVISAR', confidence: 'baixa' };
+    if (/(?:^|[^a-z])nacional\b|\bbrasileir[oa]s?\b|\bcongresso brasileiro\b|\bsimposio brasileiro\b|\bencontro nacional\b|\bsemana nacional\b|\b(?:cbmina|entmme|engminas|abremi|ibram|e mineracao|cbg|eneg|abm|sbg)\b/.test(cleaned)) {
+      return 'nacional';
+    }
+    return 'local';
   }
 
-  function extractHours(normText) {
-    var patterns = [
-      /carga horaria(?: total| de| da atividade| equivalente a)?[^0-9]{0,35}(\d{1,4}(?:[.,]\d{1,2})?)/,
-      /(?:totalizando|total de|duracao de|perfazendo|equivalente a|com)\s*(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:horas|hrs?|hs?)\b/
-    ];
-    for (var i = 0; i < patterns.length; i++) {
-      var m = normText.match(patterns[i]);
-      if (m) {
-        var val = parseFloat(m[1].replace(',', '.'));
-        if (!isNaN(val) && val > 0) return { val: val, note: '' };
+  function classifyCertificate(normFront, normFilename, normProgram, normSyllabus) {
+    var front = String(normFront || '').trim();
+    var fname = String(normFilename || '').trim();
+    var prog = String(normProgram || '').trim();
+    var body = (front + ' ' + fname).trim();
+    var full = (body + ' ' + prog).trim();
+
+    if (body.length < 3 && prog.length < 3) {
+      return { ruleId: 'REVISAR', confidence: 'baixa', reason: 'sem texto detectado', score: 0, flags: [] };
+    }
+
+    // -------------------------------------------------------------------------
+    // A. DETECÇÃO DE DOCUMENTOS AUXILIARES / INVÁLIDOS (NÃO SÃO CERTIFICADOS)
+    // -------------------------------------------------------------------------
+    if (/\bhistorico escolar\b/.test(body) && /\b(dinamica curricular|coeficiente de desempenho|departamento de registros gerais|drgca)\b/.test(body)) {
+      return {
+        ruleId: 'REVISAR',
+        confidence: 'baixa',
+        reason: 'Histórico Escolar (documento auxiliar — não pontua como certificado)',
+        score: 0,
+        docType: 'historico',
+        autoExclude: true,
+        flags: []
+      };
+    }
+
+    if (/\b(apendice a|apendice b|tabela de pontuacao das atividades complementares|requisicao para validacao|despacho administrativo)\b/.test(body) && /\b(resolucao|prograd|ccem|comissao de atividades complementares)\b/.test(body)) {
+      return {
+        ruleId: 'REVISAR',
+        confidence: 'baixa',
+        reason: 'Formulário/Despacho do processo (não anexar como certificado)',
+        score: 0,
+        docType: 'formulario',
+        autoExclude: true,
+        flags: []
+      };
+    }
+
+    if (/\b(parecer final\s+discente|auto\s*declaracao)\b/.test(body)) {
+      return {
+        ruleId: 'REVISAR',
+        confidence: 'baixa',
+        reason: 'Autodeclaração discente (não comprova atividade)',
+        score: 0,
+        docType: 'invalido',
+        autoExclude: true,
+        flags: ['Autodeclaração não é aceita como comprovante']
+      };
+    }
+
+    if (/\btermo de sigilo e confidencialidade\b/.test(body)) {
+      return {
+        ruleId: 'REVISAR',
+        confidence: 'baixa',
+        reason: 'Termo de Sigilo (não comprova realização de IC)',
+        score: 0,
+        docType: 'invalido',
+        autoExclude: true,
+        flags: ['Termo de Sigilo não comprova conclusão de Iniciação Científica']
+      };
+    }
+
+    if (/\b(cursada\(s\) como isolada|disciplina isolada|comprovante de matricula)\b/.test(body) && !/\b(escola de ingles|idiomas|academia|ginastica|musculacao)\b/.test(body)) {
+      return {
+        ruleId: 'REVISAR',
+        confidence: 'baixa',
+        reason: 'Disciplina isolada/matrícula em outra IES (não conta como AC)',
+        score: 0,
+        docType: 'invalido',
+        autoExclude: true,
+        flags: ['Disciplina isolada ou comprovante de matrícula não conta como atividade complementar']
+      };
+    }
+
+    if (/\b(webmail|zimbra|gmail|mensagem de correio eletronico)\b/.test(body) && /\b(para:|assunto:|de:)\b/.test(body)) {
+      return {
+        ruleId: 'REVISAR',
+        confidence: 'baixa',
+        reason: 'E-mail/mensagem auxiliar (não é certificado)',
+        score: 0,
+        docType: 'auxiliar',
+        autoExclude: true,
+        flags: ['E-mail anexado não substitui certificado oficial']
+      };
+    }
+
+    var scores = {};
+    var reasons = {};
+    var flags = [];
+
+    function addScore(ruleId, pts, reason) {
+      scores[ruleId] = (scores[ruleId] || 0) + pts;
+      if (reason) {
+        if (!reasons[ruleId]) reasons[ruleId] = [];
+        if (reasons[ruleId].indexOf(reason) === -1) reasons[ruleId].push(reason);
       }
     }
+
+    // -------------------------------------------------------------------------
+    // B. SINAIS ESTRUTURAIS (COM FILTROS ANTI-FALSO-POSITIVO)
+    // -------------------------------------------------------------------------
+    var scope = detectScope(body);
+    var isNationalOrIntl = (scope === 'nacional' || scope === 'internacional');
+
+    // Promotores que assinam certificados de eventos/cursos/ações sem conferir mandato ao aluno
+    var isPromoterOnlyDA = /\b(diretorio academico|centro academico|daem|caem|caeq|spe student chapter)\b/.test(body) &&
+      /\b(certifica a participacao de|participou do evento|participou da atividade|participou da palestra|participou da visita|visita tecnica|campanha de doacao|workshop|semana de estudos|ciclo de palestras|como parte da organizacao)\b/.test(body) &&
+      !/\b(como membro|membro da equipe|como diretor|diretor de|diretora de|presidente|vice presidente|tesoureiro|secretario|mandato|gestao|portaria)\b/.test(body);
+
+    var isPromoterOnlyEJ = /\b(prospec jr|prospec junior|saber engenharia junior|empresa junior)\b/.test(body) &&
+      /\b(evento live|natal solidario|doando alimentos|como palestrante|participou do evento|participou da palestra|participou do curso|participou do minicurso)\b/.test(body) &&
+      !/\b(trainee|analista|diretor|diretora|vice diretor|presidente|gerente|membro|quadro de voluntarios|termo de desligamento|atividades na referida empresa junior)\b/.test(body);
+
+    var isPromoterOnlyPetPta = /\b(uma parceria com|parceria com|promovido pelo|realizado pelo|em parceria com)\b.{0,35}\b(pet|pta)\b/.test(body) ||
+      /\b(ciap|curso integrado de aprimoramento pedagogico|minicurso planilhas eletronicas)\b/.test(body);
+
+    var isSportActivity = /\b(jogos universitarios|jogos interunifal|interunifal|jums|juma|competicao esportiva|campeonato|torneio esportivo|atividade esportiva|atividades? fisicas?|atividade fisica|educacao fisica|personal\s+trainer|studio\s+[a-z0-9\s]{1,35}personal|esporte|esportivo|atletica|futsal|futebol|volei|voleibol|basquete|handebol|natacao|corrida|trail run|stage insane|xadrez|jiu jitsu|defesa pessoal|judo|atletismo|musculacao|academia de ginastica|treinamento funcional|condicionamento fisico|pilates|crossfit|panobianco|korpus academia|bio health|biohealth|acqua sports|reabilitar clinical fitness|elite word fitness|performance academia|desafio 40 dias)\b/.test(body) ||
+      (/\b(academia|cref|crep|confef)\b/.test(body) && /\b(atividades? fisicas?|musculacao|ginastica|natacao|treinamento|matriculad[oa])\b/.test(body));
+
+    // Ignora "Esporte" quando aparece apenas no cabeçalho da Secretaria de Cultura/Esporte de oficina artística
+    var isArtisticCultural = /\b(artistic[oa]s?|cultural|culturais|teatro|teatrais|coral|musica|musical|violoncelo|violao|conservatorio musical|danca|orquestra|canto|cantor|ritmista|bateria universitaria|bateria vulcana|artes cenicas|artes visuais|radioamador|radioamadorismo|fotografia|cinema no pano|casa da cultura|literatura|poesia|sarau|podcast|spotify)\b/.test(body) &&
+      !/\b(ciencia por tras do filme|arte maneira na vitalina rossi|instituto votorantim|atividade beneficente|centro de cultura anglo americana)\b/.test(body);
+
+    if (isArtisticCultural && /\b(secretaria.*cultura.*esporte|esporte.*lazer.*cultura)\b/.test(body) && !/\b(corrida|natacao|musculacao|futebol|volei|jiu jitsu|jogos)\b/.test(body)) {
+      isSportActivity = false;
+    }
+
+    var isLanguageCourse = (
+      /\b(curso de ingles|curso de espanhol|curso de frances|curso de alemao|curso de italiano|curso de idiomas?|lingua estrangeira|lingua inglesa|lingua espanhola|lingua francesa|lingua brasileira de sinais|libras|general english|english language course|intensive english|ingles basico|ingles intermediario|ingles avancado|ingles extremo|ingles 1|ingles 2|espanhol basico|curso frances|meet up to speak english|aulas de ingles|aulas particulares de ingles|toefl|ielts|cefr|ulearn|mosalingua|cork english college|education first|ielc|usk instituto de ingles|uptime|number one|ccaa|wizard|fisk|cultura inglesa|sunshine escola de ingles|vip english|kultivi|idiomas sem fronteiras)\b/.test(body) ||
+      (/\b(ingles|english|espanhol|spanish|frances|french|alemao|german|italiano|japones|mandarim)\b/.test(body) && /\b(curso|nivel|level|horas|aulas|aproveitamento|proficiencia|certificado)\b/.test(body) && !/\b(american center.*informatica|curso de informatica|journal|elsevier|conference|article|abstract|certificate of attendance|certificate of publication)\b/.test(body))
+    );
+
+    // Alerta se o aluno ministrou aulas particulares de idioma em vez de cursar como aluno
+    var taughtLanguage = /\b(ministrou aulas particulares de ingles|ministrou aulas de ingles|instrutor[a]? de idiomas)\b/.test(body);
+    if (taughtLanguage) {
+      isLanguageCourse = false;
+      flags.push('Ministrar aulas de idioma não pontua em G1-II (exige participação como aluno)');
+    }
+
+    var isBeneficentOrVol = /\b(beneficente|beneficentes|campanha de arrecadacao|campanha do agasalho|campanha de doacao|campanha solidaria|acao solidaria|acao comunitaria|natal solidario|doacao de sangue|doou\s+sangue|doador(?:a)?\s+de\s+sangue|doacao de medula|hemocentro|hemominas|hemom\s*i\s*nas|emominas|atestado de doa[c]?ao|atestado de doa\s+ao|lei\s+federal\s+n[oº°]?\s*1\.?075|trote solidario|calouro cidadao|cesta basica|arrecadacao de alimentos|doando alimentos|dia mundial da limpeza|world cleanup day|instituto limpa brasil|instituto alcoa|instituto votorantim|desafio voluntario|projeto doce crianca|arca de noe|lar dos velhinhos|ssvp|sos vira latas|projeto cambara)\b/.test(body);    
+    var isEnemApp = /\b(inep|exame nacional do ensino medio|enem)\b/.test(body) && /\b(aplicador|chefe de sala|capacitacao do enem|evento de alinhamento para aplicacao do enem)\b/.test(body);
+    var isMesario = /\b(justica eleitoral|tribunal superior eleitoral|mesario|mrv)\b/.test(body) && /\b(eleicoes|turno|zona eleitoral)\b/.test(body);
+    var isVoluntaryLaw = /\b(9\.?608|lei 9608|servico voluntario|trabalho voluntario|atuou como voluntari[oa]|apresentador voluntario|voluntariado|acao voluntaria)\b/.test(body) &&
+      !/\b(pta|tutorial|monitoria|iniciacao cientifica|pibic|pivic|extensao|reforco|cursinho|daem|diretorio academico|bateria vulcana|prospec)\b/.test(body);
+
+    var isPreVestibular = /\b(curso pre vestibular|pre vestibular|preparatorio ao enem|preparatorio para o enem|reforco escolar|cursinho|docente nao remunerado|professor voluntario|professora voluntaria|educador voluntario)\b/.test(body);
+    var isPreVestibularBolsista = isPreVestibular && /\b(integrou\s*,?\s*como\s+bolsista\s*,?\s*a\s+equipe)\b/.test(body);
+
+    var isVisitTech = /\b(visita tecnica|visitas tecnicas|excursao tecnica|visitas mineradoras|visita a unidade de tratamento|um dia na inb)\b/.test(body) ||
+      /\bvisita\s+0?\d\s*[-–]/.test(body);
+
+    // Organização de evento (evita falso positivo de assinatura "Representante da Comissão Organizadora" e de corrida)
+    var hasOrgRole = !isSportActivity &&
+      /(participou\s+(efetivamente\s+)?(da|na)\s+(organizacao|comissao organizadora|coordenacao)|como\s+parte\s+da\s+organizacao|atuou\s+(como|na)\s+(organizador|organizacao|comissao organizadora|staff|coordenador)|membro\s+da\s+comissao\s+organizadora|integrante\s+da\s+comissao\s+organizadora|colaborou\s+na\s+organizacao|como\s+organizador[a]?|equipe\s+organizadora)/.test(body);
+
+    // Apresentação de trabalho (evita falso positivo de "Oratória e Apresentação em Público" e "histórico e apresentação de atividades")
+    var hasPresenterRole = !/\b(apresentacao em publico|historico e apresentacao de atividades|design de apresentacoes)\b/.test(body) &&
+      /(certificamos\s+que\s+o\s+trabalho|foi\s+apresentado\s+(na\s+forma|nas\s+sessoes|no\s+|na\s+)|selecionado\s+para\s+apresentacao|apresentou\s+(o\s+)?trabalho|apresentacao\s+(de\s+trabalho|oral|de\s+poster|de\s+banner|de\s+painel)|como\s+apresentador[a]?\s+de\s+trabalho|comunicacao\s+oral|modalidade\s+(oral|poster|banner|painel)|trabalho\s+apresentado|resumo\s+apresentado|certificate\s+of\s+presentation)/.test(body);
+
+    var hasExpositorRole = !isVoluntaryLaw && !isBeneficentOrVol &&
+      /(como\s+expositor[a]?|atuou\s+como\s+expositor|participou\s+como\s+expositor|expositor[a]?\s+(em|no|na|do|da)|em\s+estande|no\s+stand)/.test(body);
+
+    var hasInstructorRole = !isPreVestibular &&
+      /(atuou\s+como\s+(instrutor|ministrante|palestrante|facilitador|docente|conferencista|orador|colaborador\(a\)\s+do\s+curso)|participou\s+como\s+palestrante|na\s+(condicao|qualidade)\s+de\s+(instrutor|ministrante|palestrante|facilitador)|como\s+(instrutor|ministrante|palestrante|facilitador)\s+(de|do|da|em|no|na)|ministrou\s+(a\(s\)|as|a|o)?\s*(atividade\(s\)|atividades?|palestra|curso|minicurso|oficina|workshop|treinamento|capacitacao)|proferiu\s+(a\s+)?(palestra|conferencia))/.test(body);
+
+    var hasPublication = /(certificate\s+of\s+publication|for\s+publication\s+of\s+the\s+article|artigo\s+publicado|trabalho\s+publicado|resumo\s+(expandido\s+)?publicado|publicacao\s+(de\s+artigo|em\s+anais|em\s+periodico|em\s+revista|cientifica)|publicado\s+(em|nos|na|no)\s+(anais|revista|periodico|journal)|aceito\s+para\s+publicacao|capitulo\s+de\s+livro|\breview\s+article\b|\boriginal\s+article\b|\bdoi\s*:\s*10\.|\bissn\b.{0,80}\b(artigo|article|journal|revista|publicacao|volume|issue|edicao)\b|\bsciencedirect\b)/.test(body);
+
+    var isCipaOrSipatCourse = /\b(cipa|cipamin|nr\s*0?5|nr\s*22)\b/.test(body) && /\b(curso|treinamento|prevencao de acidentes|capacitacao|seguranca)\b/.test(body);
+    var isSipatEvent = /\bsipat\b/.test(body);
+
+    var hasCourseWord = /\b(curso|minicurso|mini curso|oficina|capacitacao|treinamento|aperfeicoamento|qualificacao|formacao continuada|bootcamp|mooc|certificado de conclusao|trilha\s+mercado|trilha de aprendizagem|workshop|ciap|udemy|coursera|alura|senai|sebrae|escolavirtual|ev\.?g|enap|fundacao bradesco|linkedin learning|cisco|datacamp|sigma treinamentos?|sigmatreinamentos|grupo voitto|voitto|fgv online|fundacao getulio vargas|data science academy|datamine|uaitec|ietec|inbs|geoeduc|neossolu|fiemg|sest senat|hashtag treinamentos|iped|cursos online sp|cursos online educa|excelencia solucoes|lean solutions|instituto mantiqueira|mf treinamentos|water services and technologies|acao treinamentos|escola conquer|conquer|anbima|votorantim|ccti|veduca|prime cursos|escola politecnica brasileira|unieducar|totalsafety|gemologica|rio grande consultoria|american center|kunnskap training|imxp2020|fiven|cubik)\b/.test(body);
+
+    var hasLectureWord = /\b(palestra|webinar|webinario|mesa redonda|conferencia|aula magna|aula inaugural|roda de conversa|ciclo de palestras|bate papo|talk|live|kunnskap web|conversa informal|opcoes de carreira|introducao a pesquisa sismica|mundo liquido moderno|the corporation|a ciencia por tras do filme|green belt)\b/.test(body);
+
+    var hasEventWord = /\b(simposio|congresso|seminario|encontro|jornada|semana academica|semana de estudos|semana da engenharia|semana nacional|forum de debates|forum|coloquio|workshop minerando|siepe|enex|semex|exposibram|cbmina|simexmin|entmme|engminas|eenqfal|e mineracao|startup day|expounifal|ciclo de debates|conversas informais de fisica|certificate of attendance|global conference)\b/.test(body);
+
+    // -------------------------------------------------------------------------
+    // C. PONTUAÇÃO POR REGRA (APÊNDICE B — RESOLUÇÃO CCEM Nº 1/2023)
+    // -------------------------------------------------------------------------
+
+    // --- GRUPO 1 ---
+    if (isSportActivity && !isLanguageCourse) {
+      addScore('G1-I', 26, 'atividade esportiva');
+    }
+
+    if (isLanguageCourse) {
+      addScore('G1-II', 28, 'curso de idioma');
+    }
+
+    if (isArtisticCultural && !hasOrgRole && !hasExpositorRole && !isBeneficentOrVol) {
+      addScore('G1-III', 26, 'atividade artística/cultural');
+    }
+    if (isArtisticCultural && hasOrgRole) {
+      addScore('G1-IV', 28, 'organização artístico-cultural');
+    }
+    if (isArtisticCultural && hasExpositorRole) {
+      addScore('G1-V', 26, 'expositor artístico-cultural');
+    }
+
+    // --- GRUPO 2 ---
+    var isExternalOrg = /\b(extern[oa]|ong|ongs|organizacao nao governamental|movimento social|coletivo|partido politico|conselho municipal|conselho estadual|conselho regional|crea|sindicato|associacao de moradores|associacao comunitaria|associacao dos engenheiros|assea)\b/.test(body);
+
+    if (!isPromoterOnlyDA && !isBeneficentOrVol && !isVisitTech &&
+        /\b(centro academico|diretorio academico|diretorio central|dce|daem|caem|entidade de classe|crea jr|creajr|gestao do ca|diretoria do centro academico|membro da equipe do daem|assea|associacao dos engenheiros)\b/.test(body)) {
+      if (isExternalOrg && !/\b(daem|caem|diretorio academico|centro academico)\b/.test(body)) {
+        addScore('G2-I', 24, 'entidade de classe');
+      } else if (isExternalOrg) {
+        addScore('G2-III', 22, 'entidade externa');
+      } else {
+        addScore('G2-I', 25, 'centro/diretório acadêmico');
+      }
+    }
+
+    if (!isPromoterOnlyDA && !isVisitTech && !isCipaOrSipatCourse &&
+        (/(membro|representante|representacao|titular|suplente|integrante|participou como|atuou como|discente).{0,45}\b(conselho|colegiado|congregacao|camara|nde|cepe|consuni|comissao permanente|prace)\b/.test(body) ||
+         /\b(representante discente|representacao discente|representante estudantil|membro discente)\b/.test(body))) {
+      if (isExternalOrg) addScore('G2-III', 24, 'conselho/colegiado externo');
+      else addScore('G2-II', 26, 'conselho/colegiado interno UNIFAL-MG');
+    }
+
+    if (!isCipaOrSipatCourse && !isBeneficentOrVol && /\b(ong|ongs|organizacao nao governamental|movimento social|partido politico)\b/.test(body)) {
+      addScore('G2-III', 18, 'ONG/movimento social/externo');
+    }
+
+    if (isMesario) {
+      addScore('G2-IV', 28, 'mesário da Justiça Eleitoral (TSE)');
+    } else if (isVoluntaryLaw && !isBeneficentOrVol && !isSportActivity) {
+      addScore('G2-IV', 22, 'serviço voluntário');
+    }
+
+    if ((isBeneficentOrVol || isEnemApp) && !isSportActivity) {
+      addScore('G2-V', 26, isEnemApp ? 'aplicação/capacitação ENEM (INEP)' : 'atividade beneficente/solidária');
+    }
+
+    if (hasInstructorRole && !hasPresenterRole) {
+      addScore('G2-VI', 25, 'atuação como instrutor/palestrante/colaborador');
+    }
+
+    if (isPreVestibular) {
+      if (isPreVestibularBolsista) {
+        addScore('G2-VIII', 27, 'projeto de extensão (bolsista pré-vestibular)');
+      } else if (/\b(ministrou|conduziu|prelecionou|docente|professor|professora|aulas)\b/.test(body)) {
+        addScore('G2-VII', 28, 'docente em cursinho preparatório/reforço');
+      } else {
+        addScore('G2-VIII', 22, 'projeto de extensão (pré-vestibular)');
+      }
+    }
+
+    var isExtensionTeam = /\b(integrou\s+(?:como\s+bolsista\s+)?a\s+equipe\s+do\s+(?:projeto|programa)\s+de\s+extensao|bolsista\s+de\s+extensao|voluntario\s+de\s+extensao|membro\s+do\s+(?:projeto|programa)\s+de\s+extensao|colaborador\s+do\s+(?:projeto|programa)\s+de\s+extensao|atuou\s+no\s+(?:projeto|programa)\s+de\s+extensao)\b/.test(body);
+    var isExtensionListener = /\bparticipou\s+do\s+(?:projeto|programa)\s+de\s+extensao\b/.test(body) && /\b(frequentando|palestra|atividade|encontro)\b/.test(body);
+
+    if (isExtensionTeam && !isLanguageCourse && !hasInstructorRole && !isPreVestibular) {
+      addScore('G2-VIII', 26, 'equipe de projeto/programa de extensão');
+    } else if (!isExtensionListener && !isLanguageCourse && !isSportActivity && !isArtisticCultural && !hasCourseWord && !hasLectureWord && !hasEventWord && !hasOrgRole && !hasPresenterRole && !isVisitTech && !isBeneficentOrVol && /\b(projeto de extensao|programa de extensao)\b/.test(body)) {
+      addScore('G2-VIII', 16, 'projeto de extensão');
+    }
+
+    if (!isPromoterOnlyPetPta && !hasCourseWord && /\b(pta|programa tutorial academico|tutoria academica|tutor voluntario)\b/.test(body) && /\b(tutor|voluntario|integrou|atuou|monitor)\b/.test(body)) {
+      addScore('G2-IX', 25, 'Programa Tutorial Acadêmico (PTA)');
+    }
+
+    if (!isPromoterOnlyPetPta && !isLanguageCourse && !hasCourseWord && !hasLectureWord &&
+        /\b(programa de educacao tutorial|petiano|petiana|bolsista pet|membro do pet|grupo pet)\b/.test(body)) {
+      addScore('G2-X', 26, 'Programa de Educação Tutorial (PET)');
+    }
+
+    if (/\b(avaliacao institucional|comissao propria de avaliacao)\b/.test(body) && /\b(eixo|geral|comprovante de participacao|cpa|unifal)\b/.test(body)) {
+      addScore('G2-XI', 32, 'Avaliação Institucional (CPA)');
+    }
+
+    // --- GRUPO 3 ---
+    if ((hasCourseWord || isCipaOrSipatCourse) && !hasInstructorRole && !isLanguageCourse && !isSportActivity && !isArtisticCultural && !isBeneficentOrVol && !isEnemApp) {
+      addScore('G3-I', 18, isCipaOrSipatCourse ? 'curso/treinamento CIPA/NR' : 'curso extraordinário');
+      if (/\b(minicurso|mini curso|oficina|capacitacao|treinamento|certificado de conclusao|concluiu com exito|concluiu o curso|concluiu sua participacao no curso|curso autoinstrucional|curso online|curso de|plataforma ead|ciap|trilha)\b/.test(body)) {
+        addScore('G3-I', 6, 'conclusão de curso');
+      }
+    }
+
+    if ((hasLectureWord || isSipatEvent) && !hasInstructorRole && !isLanguageCourse && !isSportActivity && !isArtisticCultural) {
+      addScore('G3-II', 18, isSipatEvent ? 'SIPAT / palestra' : 'palestra/webinar/mesa-redonda');
+      if (/\b(assistiu|ouvinte|participou da palestra|participou do webinar|participou da mesa redonda|evento live|opcoes de carreira|introducao a pesquisa sismica|conversa informal|mundo liquido|the corporation|green belt)\b/.test(body)) {
+        addScore('G3-II', 6, 'ouvinte de palestra');
+      }
+    }
+
+    // Seminário muito curto (1-2h em 1 único dia, ex.: Neutrino Physics) trata-se de palestra (G3-II)
+    var isShortSingleDayTalk = /\bseminario\b/.test(body) && /\bcarga horaria de\s*[12]\s*horas?\b/.test(body) && /\brealizado no dia\b/.test(body);
+    if (isShortSingleDayTalk) {
+      addScore('G3-II', 24, 'seminário curto de 1 dia (palestra)');
+    }
+
+    if (hasEventWord && !isShortSingleDayTalk && !hasOrgRole && !hasPresenterRole && !hasExpositorRole && !hasPublication && !isVisitTech && !isSportActivity && !isLanguageCourse && !isBeneficentOrVol) {
+      var eventRule = isNationalOrIntl ? 'G3-IV' : 'G3-III';
+      addScore(eventRule, 19, 'evento técnico-científico (' + scope + ')');
+      if (/\b(simposio|congresso|semana de estudos|semana academica|forum de debates|jornada cientifica|exposibram|entmme|engminas|cbmina|simexmin|eenqfal|e mineracao|startup day|workshop minerando|global conference)\b/.test(body)) {
+        addScore(eventRule, 6, 'congresso/simpósio/semana');
+      }
+      // IMXP2020 é certificado como "concluiu sua participação no curso: IMXP2020" -> G3-I prevalece
+      if (/\bimxp2020\b/.test(body) && /\bcurso\b/.test(body)) {
+        addScore('G3-I', 12, 'curso IMXP2020');
+      }
+    }
+
+    if (hasPresenterRole && !hasPublication) {
+      var presRule = isNationalOrIntl ? 'G3-VI' : 'G3-V';
+      addScore(presRule, 27, 'apresentador de trabalho (' + scope + ')');
+    }
+
+    if (/\b(iniciacao cientifica|iniciacao tecnologica|pibic|pibiti|pivic|probic|pibict|iniciacao a pesquisa|bolsista de iniciacao|termo de outorga.*bolsa|pesquisa cientifica e tecnologica|projeto de pesquisa voluntaria)\b/.test(body) &&
+        !/\b(apresentacao de trabalhos|simposio integrado)\b/.test(body)) {
+      addScore('G3-VII', 28, 'iniciação científica/tecnológica');
+    }
+
+    if (hasExpositorRole && !hasArtisticCultural) {
+      var expRule = isNationalOrIntl ? 'G3-IX' : 'G3-VIII';
+      addScore(expRule, 23, 'expositor técnico-científico (' + scope + ')');
+    }
+
+    if (hasOrgRole && !hasArtisticCultural) {
+      if (/\b(semana academica|semana tematica|semana de estudos|semana da|semana do|ciclo de palestras|exposicao academica|mostra academica|workshop minerando)\b/.test(body)) {
+        addScore('G3-X', 26, 'organização de semana/ciclo acadêmico');
+      } else if (isNationalOrIntl) {
+        addScore('G3-XII', 27, 'organização de evento (' + scope + ')');
+      } else {
+        addScore('G3-XI', 25, 'organização de evento local/regional');
+      }
+    }
+
+    if (hasPublication) {
+      if (/\b(revista tecnica|boletim tecnico|magazine|nao cientifica)\b/.test(body)) {
+        addScore('G3-XIII', 28, 'publicação em revista técnica');
+      } else if (scope === 'internacional') {
+        addScore('G3-XVI', 29, 'publicação internacional');
+      } else if (scope === 'nacional') {
+        addScore('G3-XV', 28, 'publicação nacional');
+      } else {
+        addScore('G3-XIV', 27, 'publicação local/regional');
+      }
+    }
+
+    // Estágio não obrigatório (evita falso positivo em oficina para estagiários, voluntariado e corrida)
+    var isInternshipDoc = /\b(estagio nao obrigatorio|estagio extracurricular|termo de compromisso de estagio|termo aditivo ao termo de compromisso|aditivo de termo de compromisso|termo de rescisao de compromisso de estagio|rescisao.*tce|plano de atividades d[eo] estagio|relatorio de estagio|avaliacao do estagio|declaracao de estagio|certificado de estagio|companhia de estagios|ciee)\b/.test(body);
+    var isMandatoryOnly = /\b(estagio obrigatorio|estagio curricular obrigatorio|estagio supervisionado obrigatorio)\b/.test(body) &&
+      !/\b(nao obrigatorio|aditivo|prorrogar|excedente)\b/.test(body);
+
+    if (isInternshipDoc && !isMandatoryOnly && !isSportActivity && !isBeneficentOrVol) {
+      addScore('G3-XVII', 28, 'estágio não obrigatório');
+    } else if (isInternshipDoc && isMandatoryOnly) {
+      addScore('G3-XVII', 20, 'estágio (verificar se há aditivo/excedente)');
+      flags.push('Documento indica Estágio Obrigatório — só pontua se houver prorrogação/horas excedentes');
+    }
+
+    // Vínculo empregatício (CTPS física/digital, contrato CLT, declaração de RH)
+    var isEmploymentDoc = /\b(vinculo empregaticio|contrato de trabalho|carteira de trabalho|ctps|carteira de trabalho digital|dataprev|registro em carteira|declaracao de vinculo|contrato de trabalho temporario)\b/.test(body) ||
+      (/\b(colaborador|empregado|admissao|cbo)\b/.test(body) && /\b(cargo|funcao|salario|remuneracao|horas\/mes|220 horas)\b/.test(body) && !isInternshipDoc);
+
+    if (isEmploymentDoc && !isInternshipDoc) {
+      addScore('G3-XVIII', 27, 'vínculo empregatício');
+    }
+
+    // Empreendedorismo (somente comprovação societária/MEI real — nunca por mero CNPJ ou curso)
+    if (/\b(condicao de microempreendedor|microempreendedor individual|ccmei|contrato social|socio administrador|empresario individual|alvara de licenca e funcionamento|requerimento de empresario)\b/.test(body)) {
+      addScore('G3-XIX', 26, 'trabalho como empreendedor (conferir aderência à área)');
+      flags.push('Empreendedorismo (MEI/empresa): confirme se o CNAE está na área do curso');
+    }
+
+    if (isVisitTech && !hasOrgRole) {
+      addScore('G3-XX', 28, 'visita técnica');
+    }
+
+    if (!isPromoterOnlyEJ && !isBeneficentOrVol &&
+        /\b(empresa junior|empresas juniores|incubadora tecnologica|incubadora de empresas|movimento empresa junior|mej|prospec jr|prospec junior|saber engenharia junior|nucem|minera jr|minerajr|geominas)\b/.test(body)) {
+      if (/\b(diretor|diretora|diretoria|presidente|vice presidente|vice diretor|presidencia)\b/.test(body)) {
+        addScore('G3-XXII', 28, 'diretoria de Empresa Júnior');
+      } else {
+        addScore('G3-XXI', 26, 'Empresa Júnior / Incubadora');
+      }
+    }
+
+    if (/\b(grupo de pesquisa|projeto interdisciplinar|liga academica|nucleo de estudos|laboratorio de pesquisa)\b/.test(body) &&
+        !/\b(pibic|pibiti|pivic|probic|iniciacao cientifica|termo de sigilo)\b/.test(body)) {
+      addScore('G3-XXIII', 19, 'grupo de pesquisa / projeto interdisciplinar');
+    }
+
+    // Monitoria de UC (ignora "Monitoria: Experimentos Interativos" no verso de evento)
+    if (/\b(exerceu\s+(?:a\s+)?monitoria|termo de compromisso de monitoria|programa de monitoria|bolsista de monitoria|monitoria voluntaria|monitoria remunerada|monitor para a disciplina|disciplina\/unidade curricular)\b/.test(body) ||
+        (/\bmonitoria\b/.test(body) && /\b(disciplina|unidade curricular|pro reitoria de graduacao|responsavel pela disciplina|bacharelado|engenharia de minas|semestre)\b/.test(body) && !/\b(experimentos interativos|feira de ciencias)\b/.test(body))) {
+      addScore('G3-XXIV', 30, 'monitoria de unidade curricular');
+    }
+
+    var bestId = 'REVISAR';
+    var bestScore = 0;
+    Object.keys(scores).forEach(function (id) {
+      if (scores[id] > bestScore) {
+        bestScore = scores[id];
+        bestId = id;
+      }
+    });
+
+    if (bestId === 'REVISAR' && /\b(certificado|certificamos|declaracao|declaramos|atestamos|participou|participacao|concluiu|conclusao)\b/.test(body)) {
+      if (/\b(\d{1,4})\s*(h|hs|hr|hrs|horas|hours)\b/.test(full)) {
+        return { ruleId: 'G3-I', confidence: 'baixa', reason: 'certificado genérico (sugestão preliminar — confira)', score: 5, flags: flags };
+      }
+    }
+
+    if (bestId === 'REVISAR') {
+      return { ruleId: 'REVISAR', confidence: 'baixa', reason: 'nenhuma regra identificada no texto', score: 0, flags: flags };
+    }
+
+    var conf = bestScore >= 18 ? 'alta' : 'baixa';
+    return {
+      ruleId: bestId,
+      confidence: conf,
+      reason: (reasons[bestId] || []).slice(0, 2).join(', '),
+      score: bestScore,
+      flags: flags
+    };
+  }
+
+  var PT_MONTHS = {
+    janeiro: 1, jan: 1, fevereiro: 2, fev: 2, marco: 3, mar: 3,
+    abril: 4, abr: 4, maio: 5, mai: 5, junho: 6, jun: 6,
+    julho: 7, jul: 7, agosto: 8, ago: 8, setembro: 9, set: 9,
+    outubro: 10, out: 10, novembro: 11, nov: 11, dezembro: 12, dez: 12,
+    january: 1, february: 2, march: 3, april: 4, may: 5, june: 6,
+    july: 7, august: 8, aug: 8, september: 9, sep: 9, sept: 9,
+    october: 10, oct: 10, november: 11, december: 12, dec: 12
+  };
+
+  var PT_WORD_NUMS = {
+    uma: 1, um: 1, duas: 2, dois: 2, tres: 3, quatro: 4, cinco: 5,
+    seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, onze: 11, doze: 12,
+    treze: 13, quatorze: 14, catorze: 14, quinze: 15, dezesseis: 16,
+    dezessete: 17, dezoito: 18, dezenove: 19, vinte: 20, trinta: 30,
+    quarenta: 40, cinquenta: 50, sessenta: 60, oitenta: 80, cem: 100
+  };
+
+  function countBusinessDays(d1, d2) {
+    if (!d1 || !d2 || isNaN(d1.getTime()) || isNaN(d2.getTime()) || d2 < d1) return 0;
+    var count = 0;
+    var cur = new Date(d1.getFullYear(), d1.getMonth(), d1.getDate());
+    var end = new Date(d2.getFullYear(), d2.getMonth(), d2.getDate());
+    var guard = 0;
+    while (cur <= end && guard < 2000) {
+      var dow = cur.getDay();
+      if (dow !== 0 && dow !== 6) count++;
+      cur.setDate(cur.getDate() + 1);
+      guard++;
+    }
+    return count;
+  }
+
+  function makeDateSafe(y, m, d) {
+    if (y < 1990 || y > 2035 || m < 1 || m > 12) return null;
+    var day = Math.max(1, Math.min(28, d || 15));
+    var dt = new Date(y, m - 1, day);
+    return isNaN(dt.getTime()) ? null : dt;
+  }
+
+  function extractActivityDates(normText) {
+    var text = String(normText || '');
+    var startDate = null;
+    var endDate = null;
+
+    // 1) Intervalo numérico explícito: DD/MM/YYYY a DD/MM/YYYY (ou DD.MM.YYYY)
+    var numRange = text.match(/(?:periodo\s+de|de|entre|vigencia\s+de|inicio\s*:?)\s*(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})\s*(?:a|ate|ao|termino\s*:?|\s)\s*(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})/);
+    if (!numRange) {
+      numRange = text.match(/(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})\s*(?:a|ate|ao)\s*(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})/);
+    }
+    if (numRange) {
+      startDate = makeDateSafe(parseInt(numRange[3], 10), parseInt(numRange[2], 10), parseInt(numRange[1], 10));
+      endDate = makeDateSafe(parseInt(numRange[6], 10), parseInt(numRange[5], 10), parseInt(numRange[4], 10));
+    }
+
+    // 2) Intervalo por extenso: "01 de janeiro a 31 de dezembro de 2018" ou "abril de 2018 a agosto de 2018"
+    if (!endDate) {
+      var extRange = text.match(/(?:(\d{1,2})\s+de\s+)?([a-z]{3,10})(?:\s+de\s+(\d{4}))?\s+(?:a|ate)\s+(?:(\d{1,2})\s+de\s+)?([a-z]{3,10})\s+de\s+(\d{4})/);
+      if (extRange && PT_MONTHS[extRange[2]] && PT_MONTHS[extRange[5]]) {
+        var y2 = parseInt(extRange[6], 10);
+        var y1 = extRange[3] ? parseInt(extRange[3], 10) : y2;
+        startDate = makeDateSafe(y1, PT_MONTHS[extRange[2]], extRange[1] ? parseInt(extRange[1], 10) : 1);
+        endDate = makeDateSafe(y2, PT_MONTHS[extRange[5]], extRange[4] ? parseInt(extRange[4], 10) : 28);
+      }
+    }
+
+    // 3) Intervalo no mesmo mês: "de 03 a 07 de julho de 2017"
+    if (!endDate) {
+      var sameMonth = text.match(/(?:de|dias?)\s+(\d{1,2})\s+(?:a|e)\s+(\d{1,2})\s+de\s+([a-z]{3,10})\s+de\s+(\d{4})/);
+      if (sameMonth && PT_MONTHS[sameMonth[3]]) {
+        var ym = parseInt(sameMonth[4], 10);
+        var mm = PT_MONTHS[sameMonth[3]];
+        startDate = makeDateSafe(ym, mm, parseInt(sameMonth[1], 10));
+        endDate = makeDateSafe(ym, mm, parseInt(sameMonth[2], 10));
+      }
+    }
+
+    // 4) Termo aditivo / prorrogação / rescisão (atualiza data final)
+    var prorrog = text.match(/(?:prorrogad[oa]\s+.*?(?:ate|a)\s+(?:o\s+dia\s+)?|prorrogar\s+o\s+periodo\s+de\s+estagio\s+ate\s+(?:o\s+dia\s+)?)(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})/);
+    if (prorrog) {
+      var dp = makeDateSafe(parseInt(prorrog[3], 10), parseInt(prorrog[2], 10), parseInt(prorrog[1], 10));
+      if (dp && (!endDate || dp > endDate)) endDate = dp;
+    }
+    var resc = text.match(/(?:rescisao|rescindir).*?a\s+partir\s+de\s+(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})/);
+    if (resc) {
+      var dr = makeDateSafe(parseInt(resc[3], 10), parseInt(resc[2], 10), parseInt(resc[1], 10));
+      if (dr) endDate = dr;
+    }
+
+    // 5) Semestre letivo explícito ("primeiro semestre de 2019", "segundo semestre letivo de 2018")
+    if (!endDate) {
+      var semExt = text.match(/\b(primeiro|1o?|segundo|2o?)\s+semestre(?:\s+letivo)?\s+de\s+(\d{4})\b/);
+      if (semExt) {
+        var ys = parseInt(semExt[2], 10);
+        var isFirst = /^(primeiro|1)/.test(semExt[1]);
+        startDate = makeDateSafe(ys, isFirst ? 3 : 8, 1);
+        endDate = makeDateSafe(ys, isFirst ? 7 : 12, 15);
+      }
+    }
+
+    // 6) Avaliação Institucional YYYY/1 ou YYYY/2 ou YYYY
+    if (!endDate) {
+      var cpaM = text.match(/avaliacao\s+institucional\s+(\d{4})(?:\/([12]))?/);
+      if (cpaM) {
+        var yc = parseInt(cpaM[1], 10);
+        var mc = cpaM[2] === '1' ? 6 : 11;
+        startDate = makeDateSafe(yc, mc, 1);
+        endDate = makeDateSafe(yc, mc, 28);
+      }
+    }
+
+    // 7) Data única de realização/conclusão (evita confundir com nascimento ou datas de leis)
+    if (!endDate) {
+      var bodyNoBirth = text
+        .replace(/data\s+de\s+nascimento[^0-9]{0,20}\d{1,2}[\/.]\d{1,2}[\/.]\d{4}/g, ' ')
+        .replace(/nascid[oa]\s+em[^0-9]{0,25}\d{1,2}\s+de\s+[a-z]+\s+de\s+\d{4}/g, ' ')
+        .replace(/lei\s+(?:federal\s+)?n[oº°]?\s*[\d.]+\s*,?\s*de\s+\d{1,2}\s+de\s+[a-z]+\s+de\s+\d{4}/g, ' ');
+
+      var singleCue = bodyNoBirth.match(/(?:realizado\s+no\s+dia|realizada\s+no\s+dia|concluido\s+em|concluidas?\s+no\s+dia|no\s+dia|finalizado\s+em|data\s+da\s+doacao\s*:?|data\s+de\s+admissao\s*:?|admissao\s*:?)\s*(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})/);
+      if (singleCue) {
+        endDate = makeDateSafe(parseInt(singleCue[3], 10), parseInt(singleCue[2], 10), parseInt(singleCue[1], 10));
+        startDate = startDate || endDate;
+      } else {
+        var singleExt = bodyNoBirth.match(/(?:realizado\s+no\s+dia|realizada\s+no\s+dia|concluido\s+em|finalizado\s+em|no\s+dia|em)\s+(\d{1,2})\s+(?:de\s+)?([a-z]{3,10})\s+(?:de\s+)?(\d{4})/);
+        if (singleExt && PT_MONTHS[singleExt[2]]) {
+          endDate = makeDateSafe(parseInt(singleExt[3], 10), PT_MONTHS[singleExt[2]], parseInt(singleExt[1], 10));
+          startDate = startDate || endDate;
+        } else {
+          // Formato inglês: "Jun 09, 2020" ou "13 Sep 2020"
+          var en1 = bodyNoBirth.match(/\b([a-z]{3,9})\s+(\d{1,2}),?\s+(\d{4})\b/);
+          if (en1 && PT_MONTHS[en1[1]]) {
+            endDate = makeDateSafe(parseInt(en1[3], 10), PT_MONTHS[en1[1]], parseInt(en1[2], 10));
+            startDate = startDate || endDate;
+          } else {
+            var en2 = bodyNoBirth.match(/\b(\d{1,2})\s+([a-z]{3,9})\s+(\d{4})\b/);
+            if (en2 && PT_MONTHS[en2[2]]) {
+              endDate = makeDateSafe(parseInt(en2[3], 10), PT_MONTHS[en2[2]], parseInt(en2[1], 10));
+              startDate = startDate || endDate;
+            }
+          }
+        }
+      }
+    }
+
+    return { startDate: startDate, endDate: endDate };
+  }
+
+  function extractHours(normText, ruleId) {
+    var text = String(normText || '');
+
+    // 1) Horas concluídas vs total do curso (CCAA / CNA / Number One)
+    var completedOfTotal = text.match(/(?:cursou|completou|completado\s+ate\s+o\s+presente\s+momento\s+a\s+carga\s+horaria\s+de|concluiu[^.]{0,60}?totalizando(?:\s+em\s+media)?)\s*(\d{1,4}(?:[.,]\d{1,2})?)\s*horas?/);
+    if (completedOfTotal) {
+      var vComp = parseFloat(completedOfTotal[1].replace(',', '.'));
+      if (!isNaN(vComp) && vComp > 0 && vComp <= 3000) return { val: vComp, note: '' };
+    }
+
+    // 2) Horas e minutos explícitos ("150 hora(s) e 9 minuto(s)", "10 horas e 30 minutos", "14h30")
+    var hm = text.match(/(?:carga\s+horaria|duracao|totalizando|total\s+de|com)[^0-9]{0,35}(\d{1,4})\s*(?:hora\(s\)|horas?|hrs?|hs?|h)\s*(?:e\s*)?(\d{1,2})\s*(?:minuto\(s\)|minutos?|min|m\b)/);
+    if (hm) {
+      var valHm = parseInt(hm[1], 10) + parseInt(hm[2], 10) / 60;
+      if (valHm > 0 && valHm <= 3000) return { val: Math.round(valHm * 100) / 100, note: '' };
+    }
+
+    var hCompact = text.match(/(?:carga\s+horaria|duracao|totalizando)[^0-9]{0,30}(\d{1,3})h(\d{2})\b/);
+    if (hCompact) {
+      var valHc = parseInt(hCompact[1], 10) + parseInt(hCompact[2], 10) / 60;
+      if (valHc > 0 && valHc <= 2500) return { val: Math.round(valHc * 100) / 100, note: '' };
+    }
+
+    // 3) Formato HH:MM ("01:00 hora(s)", "08:00 hora(s)", "Carga Horária: 04:30")
+    var hhmm = text.match(/(?:carga\s+horaria|duracao|totalizando|total\s+de)[^0-9]{0,35}(\d{1,3}):(\d{2})\s*(?:hora\(s\)|horas?|hrs?|hs?|h)?/);
+    if (hhmm) {
+      var hVal = parseInt(hhmm[1], 10) + parseInt(hhmm[2], 10) / 60;
+      if (hVal > 0 && hVal <= 2500) return { val: Math.round(hVal * 100) / 100, note: '' };
+    }
+
+    // 4) Prioriza "totalizando X horas" antes de submódulos (Datamine 70h vs 40/20/10h, UPTIME 147h)
+    var totMatch = text.match(/totalizando(?:\s+assim|\s+uma\s+carga\s+horaria\s+de)?\s*(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:hora\(s\)|horas?(?:\s*aulas?|\/aulas?)?|hrs?|hs?|h\.?a\.?|h\b)/);
+    if (totMatch) {
+      var vTot = parseFloat(totMatch[1].replace(',', '.'));
+      if (!isNaN(vTot) && vTot > 0 && vTot <= 3000) return { val: vTot, note: '' };
+    }
+
+    // 5) Padrões nominais fortes (inclui "carga-horária", "05 (cinco) horas", "9.5 total hours", "Duration 2.5 hours", "Carga horária: 24")
+    var patterns = [
+      /carga\s+horaria(?:\s+total|\s+estimada|\s+de|\s+da\s+atividade|\s+equivalente\s+a)?[^0-9a-z]{0,20}(?:de\s+|aproximadamente\s+)?(\d{1,4}(?:[.,]\d{1,2})?)(?:\s*\([a-z\s]+\))?\s*(?:hora\(s\)|horas?(?:\s*aulas?|\/aulas?)?|hrs?|hs?|h\.?a\.?|hours?|h\b)?/,
+      /(?:total\s+de|duracao\s+(?:de\s+)?|perfazendo(?:\s+um\s+total\s+de)?|equivalente\s+a|acumulando|periodo\s*:)\s*(\d{1,4}(?:[.,]\d{1,2})?)(?:\s*\([a-z\s]+\))?\s*(?:hora\(s\)|horas?(?:\s*aulas?|\/aulas?)?|hrs?|hs?|h\.?a\.?|hours?|h\b)/,
+      /(\d{1,4}(?:[.,]\d{1,2})?)\s*total\s+hours\b/,
+      /duration\s*:?\s*(\d{1,4}(?:[.,]\d{1,2})?)\s*hours?\b/,
+      /\bcom\s+(\d{1,4}(?:[.,]\d{1,2})?)\s*hora\(s\)/
+    ];
+    for (var i = 0; i < patterns.length; i++) {
+      var m = text.match(patterns[i]);
+      if (m) {
+        var val = parseFloat(m[1].replace(',', '.'));
+        if (!isNaN(val) && val > 0 && val <= 3000) return { val: val, note: '' };
+      }
+    }
+
+    // 6) Carga horária por extenso sem algarismos (ex.: "carga horária total de quatro horas")
+    var wordH = text.match(/(?:carga\s+horaria(?:\s+total)?|duracao|totalizando)\s+(?:de\s+)?(uma|um|duas|dois|tres|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|quatorze|catorze|quinze|dezesseis|dezessete|dezoito|dezenove|vinte|trinta|quarenta|cinquenta|sessenta|oitenta|cem)\s+horas?/);
+    if (wordH && PT_WORD_NUMS[wordH[1]]) {
+      return { val: PT_WORD_NUMS[wordH[1]], note: 'horas por extenso (confira)' };
+    }
+
+    // 7) Carga horária semanal + período (ex.: Cork "20 hours per week" ou USK "4 horas e 10 minutos por semana")
+    var perWeek = text.match(/(\d{1,2}(?:[.,]\d{1,2})?)\s*(?:horas?|hours?)(?:\s*e\s*(\d{1,2})\s*minutos?)?\s*(?:por\s+semana|semanais|per\s+week)/);
+    if (perWeek) {
+      var datesW = extractActivityDates(text);
+      if (datesW.startDate && datesW.endDate && datesW.endDate > datesW.startDate) {
+        var hPerWeek = parseFloat(perWeek[1].replace(',', '.')) + (perWeek[2] ? parseInt(perWeek[2], 10) / 60 : 0);
+        var weeks = (datesW.endDate - datesW.startDate) / (1000 * 60 * 60 * 24 * 7);
+        if (weeks >= 1 && weeks <= 260 && hPerWeek > 0) {
+          var estW = Math.round(weeks * hPerWeek);
+          return { val: estW, note: 'estimado por carga semanal x período (confira)' };
+        }
+      }
+    }
+
+    // 8) Estágio (G3-XVII) ou Vínculo Empregatício (G3-XVIII) por datas (dias úteis x 6h ou 8h)
+    if (ruleId === 'G3-XVII' || ruleId === 'G3-XVIII') {
+      var datesJob = extractActivityDates(text);
+      if (datesJob.startDate) {
+        var todayCap = new Date();
+        var endJob = datesJob.endDate && datesJob.endDate <= todayCap ? datesJob.endDate : todayCap;
+        var bDays = countBusinessDays(datesJob.startDate, endJob);
+        if (bDays >= 5) {
+          var dailyH = (ruleId === 'G3-XVII') ? 6 : 8;
+          return { val: bDays * dailyH, note: 'estimado (' + bDays + ' dias úteis x ' + dailyH + 'h — confira descontos/estágio obrigatório)' };
+        }
+      }
+    }
+
+    // 9) Varredura geral de candidatos numéricos com unidade de hora
     var candidates = [];
-    var rx = /(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:horas|hrs?|hs?)\b/g;
+    var rx = /(\d{1,4}(?:[.,]\d{1,2})?)\s*(?:hora\(s\)|horas?(?:\s*aulas?|\/aulas?)?|hrs?|hs?|h\.?a\.?|hours?|h(?![a-z0-9]))/g;
     var match;
-    while ((match = rx.exec(normText)) !== null) {
-      var before = normText.slice(Math.max(0, match.index - 14), match.index);
-      if (/(das|as|ate as|partir das)\s*$/.test(before)) continue;
+    while ((match = rx.exec(text)) !== null) {
+      var before = text.slice(Math.max(0, match.index - 18), match.index);
+      if (/(das|as|ate\s+as|partir\s+das|inicio\s+as|horario\s*:?|saida\s*:?|retorno\s*:?)\s*$/.test(before)) continue;
       var num = parseFloat(match[1].replace(',', '.'));
       if (!isNaN(num) && num > 0 && num <= 2500) candidates.push(num);
     }
     if (candidates.length) {
       return { val: Math.max.apply(null, candidates), note: 'horas inferidas (confira)' };
     }
+
+    // 10) Intervalo de horário em evento/corrida ("das 08:00 as 11:00", "das 9h as 13h", "de 8:00 a 12:00h")
+    var timeSpan = text.match(/(?:das|de)\s*(\d{1,2})(?::(\d{2})|h(\d{2})?)?\s*(?:h|hs)?\s*(?:as|a)\s*(\d{1,2})(?::(\d{2})|h(\d{2})?)?\s*(?:h|hs)?/);
+    if (timeSpan) {
+      var t1 = parseInt(timeSpan[1], 10) + (parseInt(timeSpan[2] || timeSpan[3] || '0', 10) / 60);
+      var t2 = parseInt(timeSpan[4], 10) + (parseInt(timeSpan[5] || timeSpan[6] || '0', 10) / 60);
+      if (t2 > t1 && (t2 - t1) <= 16) {
+        return { val: Math.round((t2 - t1) * 10) / 10, note: 'calculado pelo horário (confira)' };
+      }
+    }
+
+    // 11) Minutos isolados (ex.: podcast Spotify "25min")
+    var mins = text.match(/(?:carga\s+horaria|duracao|totalizando|com|\b20\d\d\s*[.•]?\s*)\s*(?:de\s*)?(\d{2,4})\s*(?:minutos?|min)\b/);
+    if (mins) {
+      var mVal = Math.round((parseInt(mins[1], 10) / 60) * 10) / 10;
+      if (mVal > 0) return { val: mVal, note: 'convertido de minutos (confira)' };
+    }
+
+    // 12) Arbitramentos consolidados da Comissão (doação de sangue = 2h; mesário TSE = 8h/turno)
+    if (/\b(hemocentro|hemominas|hemom\s*i\s*nas|emominas|doacao de sangue|doou\s+sangue|atestado de doa[c]?ao|atestado de doa\s+ao|lei\s+federal\s+n[oº°]?\s*1\.?075)\b/.test(text)) {
+      return { val: 2, note: 'arbitrado 2h por doação de sangue (confira)' };
+    }
+    if (/\b(mesario|justica eleitoral|tribunal superior eleitoral)\b/.test(text)) {
+      return { val: 8, note: 'arbitrado 8h por turno de mesário (confira)' };
+    }
+
     return { val: null, note: 'horas não encontradas' };
   }
 
   function extractSemesters(normText) {
-    var m = normText.match(/(\d{1,2})\s*semestres?/);
+    var text = String(normText || '');
+
+    var m = text.match(/\b(\d{1,2})\s*semestres?(?:\s+letivos?)?\b/);
     if (m) {
       var s = parseInt(m[1], 10);
       if (s >= 1 && s <= 12) return s;
     }
-    var months = normText.match(/(\d{1,2})\s*mes(?:es)?/);
+
+    if (/\b(primeiro|1o?)\s+e\s+(segundo|2o?)\s+semestre/.test(text)) {
+      return 2;
+    }
+    if (/\b(?:durante\s+o|no|referente\s+ao)\s+(?:primeiro|1o?|segundo|2o?)\s+semestre(?:\s+letivo)?\s+de\s+\d{4}\b/.test(text)) {
+      return 1;
+    }
+
+    var months = text.match(/\b(\d{1,2})\s*mes(?:es)?\b/);
     if (months) {
       var ms = parseInt(months[1], 10);
       if (ms >= 1 && ms <= 48) return Math.max(1, Math.round(ms / 6));
     }
+
+    var dates = extractActivityDates(text);
+    if (dates.startDate && dates.endDate && dates.endDate > dates.startDate) {
+      var diffMonths = (dates.endDate - dates.startDate) / (1000 * 60 * 60 * 24 * 30.44);
+      if (diffMonths >= 3 && diffMonths <= 72) {
+        return Math.max(1, Math.round(diffMonths / 6));
+      }
+    }
+
     return 1;
   }
 
+  function checkNameMatch(studentName, normText) {
+    var cleanName = normalizeText(studentName || '');
+    if (cleanName.length < 4 || !normText || normText.length < 30) return { ok: true };
+
+    var stop = { da: 1, de: 1, do: 1, das: 1, dos: 1, e: 1 };
+    var parts = cleanName.split(/\s+/).filter(function (w) { return w.length >= 2 && !stop[w]; });
+    if (parts.length < 2) return { ok: true };
+
+    var first = parts[0];
+    var rest = parts.slice(1);
+    var hasFirst = normText.indexOf(first) !== -1;
+    var restHits = rest.filter(function (p) { return normText.indexOf(p) !== -1; }).length;
+
+    if (hasFirst && restHits >= 1) return { ok: true };
+    // Aceita iniciais no caso de pôster científico (ex.: "G.R.M. Alcantara")
+    var last = parts[parts.length - 1];
+    if (last.length >= 4 && normText.indexOf(last) !== -1 && (hasFirst || new RegExp('\\b' + first.charAt(0) + '\\.?\\s').test(normText))) {
+      return { ok: true };
+    }
+    return { ok: false, msg: 'Nome do discente não encontrado neste PDF (confira se pertence a outro titular)' };
+  }
+
+  function evaluateAuditAlerts(item) {
+    var alerts = [];
+    var baseFlags = Array.isArray(item.baseFlags) ? item.baseFlags : [];
+    for (var i = 0; i < baseFlags.length; i++) {
+      if (alerts.indexOf(baseFlags[i]) === -1) alerts.push(baseFlags[i]);
+    }
+
+    var normText = item.normContent || '';
+
+    // 1) Titularidade (nome do requerente)
+    if (nomeEl && nomeEl.value.trim().length >= 4 && item.docType !== 'historico' && item.docType !== 'formulario' && normText.length >= 40) {
+      var nm = checkNameMatch(nomeEl.value, normText);
+      if (!nm.ok) alerts.push(nm.msg);
+    }
+
+    // 2) Recorte temporal pela data de ingresso informada
+    if (ingressoEl && ingressoEl.value && item.activityDates && item.activityDates.endDate && item.docType !== 'historico' && item.docType !== 'formulario') {
+      var ingParts = ingressoEl.value.split('-');
+      if (ingParts.length === 2) {
+        var ingDate = new Date(parseInt(ingParts[0], 10), parseInt(ingParts[1], 10) - 1, 1);
+        var endD = item.activityDates.endDate;
+        var startD = item.activityDates.startDate;
+        if (endD < ingDate) {
+          alerts.push('Data da atividade (' + String(endD.getMonth() + 1).padStart(2, '0') + '/' + endD.getFullYear() + ') anterior ao ingresso no curso');
+        } else if (startD && startD < ingDate && (item.ruleId === 'G2-VIII' || item.ruleId === 'G3-VII' || item.ruleId === 'G3-XVII' || item.ruleId === 'G3-XVIII')) {
+          alerts.push('Início anterior ao ingresso — conferir contagem proporcional a partir da matrícula');
+        }
+      }
+    }
+
+    // 3) Verso ausente em certificado multiatividade
+    if (item.missingVerso) {
+      alerts.push('Programação do verso ausente (pode impedir a contagem de minicursos/visitas)');
+    }
+
+    // 4) Excedente de estágio obrigatório detectado no Histórico Escolar
+    if (item.docType === 'historico') {
+      var excM = normText.match(/carga\s+horaria\s+excedente\s*:?\s*(\d{2,4})/);
+      if (excM && parseInt(excM[1], 10) > 0) {
+        alerts.push('Histórico indica ' + excM[1] + ' h excedentes de estágio (aproveitável em G3-XVII)');
+      }
+    }
+
+    // 5) Caso limítrofe: Ciclo de Palestras Minas é Mais
+    if (/\bciclo de palestras\s+"?minas e mais"?\b/.test(normText) && (item.ruleId === 'G3-II' || item.ruleId === 'G3-III')) {
+      alerts.push('Caso limítrofe ("Minas é Mais"): confirme se enquadra em G3-II ou G3-III');
+    }
+
+    // 6) Aula particular de idioma sem CPF/CNPJ do professor
+    if (item.ruleId === 'G1-II' && /\baulas?\s+particulares?\b/.test(normText) && !/\b(cnpj|cpf)\b/.test(normText)) {
+      alerts.push('Declaração de aula particular sem CNPJ/CPF identificável (risco de indeferimento)');
+    }
+
+    return alerts;
+  }
+
   // =========================================================================
-  // 5. LEITURA DE PDF (PDF.JS + FALLBACK LOCAL/FILE:// + OCR TESSERACT.JS)
+  // 5. LEITURA DE PDF (PDF.JS CORRIGIDO + OCR TESSERACT.JS SEMPRE ATIVO)
   // =========================================================================
   async function configurePdfWorker() {
     if (pdfWorkerReady) return;
@@ -1077,139 +1901,542 @@
     if (!window.pdfjsLib || !window.pdfjsLib.GlobalWorkerOptions) return;
 
     var workerUrl = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    window.pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+
     try {
-      // Criar Blob URL permite rodar worker mesmo quando o HTML é aberto via file://
       var resp = await fetch(workerUrl);
       if (resp.ok) {
         var code = await resp.text();
         var blobUrl = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
         window.pdfjsLib.GlobalWorkerOptions.workerSrc = blobUrl;
-        return;
       }
     } catch (e) {
-      // Fallback abaixo
-    }
-    if (window.location.protocol === 'file:') {
-      pdfDisableWorker = true;
-    } else {
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = workerUrl;
+      // Mantém workerUrl da CDN
     }
   }
 
   async function openPdfDocument(uint8Array) {
     await configurePdfWorker();
-    try {
-      return await window.pdfjsLib.getDocument({
-        data: uint8Array.slice(0),
-        disableWorker: pdfDisableWorker
-      }).promise;
-    } catch (err) {
-      // Se o worker falhar por CSP/CORS, tenta sem worker na thread principal
-      pdfDisableWorker = true;
-      return await window.pdfjsLib.getDocument({
-        data: uint8Array.slice(0),
-        disableWorker: true
-      }).promise;
-    }
+    return await window.pdfjsLib.getDocument({
+      data: uint8Array.slice(0),
+      useSystemFonts: true
+    }).promise;
   }
 
-  async function runOcrOnPdf(pdfDoc, fileName, fileIdx, totalFiles) {
-    if (!window.Tesseract) return '';
-    if (!ocrWorker) {
-      updateProgress('Baixando modelo de idioma OCR (apenas na 1ª vez)...', (fileIdx / totalFiles) * 100);
-      ocrWorker = await window.Tesseract.createWorker('por');
+  function extractPageTextSmart(content) {
+    if (!content || !content.items) return '';
+    var out = '';
+    for (var i = 0; i < content.items.length; i++) {
+      var it = content.items[i];
+      if (!it || typeof it.str !== 'string') continue;
+      var s = it.str;
+      if (out && s && !/\s$/.test(out) && !/^\s/.test(s)) {
+        out += ' ';
+      }
+      out += s;
+      if (it.hasEOL) out += '\n';
     }
-    var pagesToScan = Math.min(pdfDoc.numPages, 3);
-    var text = '';
-    for (var p = 1; p <= pagesToScan; p++) {
-      updateProgress(
-        'OCR (' + (fileIdx + 1) + '/' + totalFiles + ') pág. ' + p + '/' + pagesToScan + ': ' + fileName,
-        ((fileIdx + (p / (pagesToScan + 1))) / totalFiles) * 100
-      );
-      var page = await pdfDoc.getPage(p);
-      var viewport = page.getViewport({ scale: 1.8 });
-      var canvas = document.createElement('canvas');
-      canvas.width = viewport.width;
-      canvas.height = viewport.height;
+    return out;
+  }
+
+  function stripSeiBoilerplate(normStr) {
+    return String(normStr || '')
+      .replace(/certificado(?:\s+protocolado)?(?:\s*\(complementacao\))?\s*\(\d+\)/g, ' ')
+      .replace(/sei\s*\d[\d.\/\-]+(?:\s*\/?\s*p[gq]\.?\s*\d+)?/g, ' ')
+      .replace(/pagina\s*\d+\s*de\s*\d+/g, ' ')
+      .replace(/digitalizad[oa]\s+com\s+camscanner|scanned\s+(?:by|with)\s+\w+/g, ' ')
+      .replace(/https?:\/\/\S+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function looksGarbled(rawText) {
+    var clean = String(rawText || '').trim();
+    if (!clean) return true;
+    var tokens = clean.split(/\s+/);
+    if (tokens.length < 6) return true;
+    var singleChars = tokens.filter(function (w) { return w.length === 1 && /[a-zA-ZÀ-ÿ]/.test(w); }).length;
+    if ((singleChars / tokens.length) > 0.40) return true;
+    var nonSpace = clean.replace(/\s+/g, '');
+    var junkChars = (nonSpace.match(/[^a-zA-ZÀ-ÿ0-9.,;:()\/\-]/g) || []).length;
+    if (nonSpace.length > 30 && (junkChars / nonSpace.length) > 0.08) return true;
+    var realWords = tokens.filter(function (w) { return /^[a-zA-ZÀ-ÿ]{3,}[.,;:!?]?$/.test(w); }).length;
+    if (tokens.length >= 15 && (realWords / tokens.length) < 0.35) return true;
+    return false;
+  }
+
+  function isDividerOrBlankPage(rawPageText) {
+    var clean = stripSeiBoilerplate(normalizeText(rawPageText || ''));
+    if (clean.length < 4) return true;
+    if (/^[\d\s.,;:\-\/]+$/.test(clean)) return true;
+    if (/^(?:documentos?\s+)?comprovantes?(?:\s+das?\s+atividades?(?:\s+do\s+anexo\s+[ab])?)?$/.test(clean)) return true;
+    if (/^documento\s*\d{1,3}(?:\s+verso)?$/.test(clean)) return true;
+    return false;
+  }
+
+  function isVersoProgramPage(rawPageText) {
+    var norm = normalizeText(rawPageText || '');
+    var hasProgHeader = /\bprogramacao\b/.test(norm);
+    var numberedEntries = norm.match(/(?:^|[\s\n])\d{1,2}\s*[-–.]?\s*(?:palestra|minicurso|mini\s+curso|curso|workshop|visita\s+tecnica|viagem\s+tecnica|mesa\s*redonda|modulo|aula|dinamica|encontro|ciclo\s+de\s+debates|atividade\s+esportiva|evento\s+social|acao\s+social|monitoria|feira\s+de\s+[a-z]+)\s*[:;]/g);
+    var hasFrontGrant = /\b(certificamos que|declaramos que|certifica a participacao de|atesto para fins|confere o presente)\b/.test(norm);
+    return !hasFrontGrant && ((hasProgHeader && numberedEntries && numberedEntries.length >= 1) || (numberedEntries && numberedEntries.length >= 2));
+  }
+
+  function isSyllabusPage(rawPageText) {
+    var norm = normalizeText(rawPageText || '');
+    var hasFrontGrant = /\b(certificamos que|declaramos que|certifica que|confere a|concede certificado|atesto para fins)\b/.test(norm);
+    if (hasFrontGrant) return false;
+    return /\b(conteudo programatico|registro de conclusao de curso|historico do participante|verifique o codigo de autenticidade|ementa do curso|modulos do curso|transcript key)\b/.test(norm);
+  }
+
+  function splitFrontAndVerso(pages) {
+    var frontPages = [];
+    var programPages = [];
+    var syllabusPages = [];
+    var validCount = 0;
+
+    for (var i = 0; i < pages.length; i++) {
+      var pg = pages[i] || '';
+      if (isDividerOrBlankPage(pg)) continue;
+      validCount++;
+      if (isVersoProgramPage(pg)) {
+        programPages.push(pg);
+      } else if (isSyllabusPage(pg)) {
+        syllabusPages.push(pg);
+      } else {
+        frontPages.push(pg);
+      }
+    }
+
+    if (!frontPages.length && pages.length) {
+      frontPages = pages.filter(function (p) { return !isDividerOrBlankPage(p); });
+    }
+
+    var frontText = frontPages.join('\n').trim();
+    var programText = programPages.join('\n').trim();
+    var syllabusText = syllabusPages.join('\n').trim();
+    var combinedText = [frontText, programText, syllabusText].filter(Boolean).join('\n').trim();
+
+    return {
+      frontText: frontText,
+      programText: programText,
+      syllabusText: syllabusText,
+      combinedText: combinedText,
+      validPageCount: validCount
+    };
+  }
+
+  function parseHhMmToHours(hh, mm) {
+    var h = parseInt(hh, 10) || 0;
+    var m = parseInt(mm, 10) || 0;
+    return Math.round((h + (m / 60)) * 100) / 100;
+  }
+
+  function parseMultiActivityCertificate(frontText, programText) {
+    var normFront = normalizeText(frontText || '');
+    var normProg = normalizeText(programText || '');
+
+    var multiCue = /(?:frequentando|participado\s+das|assistido\s+as)\s+(?:a\(s\)|as|a|o\(s\)|os|o)?\s*(?:atividade\(s\)|atividades?|modulos?\(s\)|modulos?|sessoes?)|\(\s*(?:programacao|sessoes)\s+no\s+verso\s*\)/.test(normFront);
+    if (!multiCue && !normProg) {
+      return { isMulti: false };
+    }
+
+    // Extrai números de atividades frequentadas na frente (suporta CAEX e DAEM com marca d'água no meio)
+    var attendedNums = [];
+    var cueMatch = normFront.match(/(?:frequentando|participado\s+das|assistido\s+as)\s+(?:a\(s\)|as|a|o\(s\)|os|o)?\s*(?:atividade\(s\)|atividades?|modulos?\(s\)|modulos?|sessoes?)(?:\s*\([^)]{0,35}\))?\s*:?/);
+    if (cueMatch) {
+      var afterSlice = normFront.slice(cueMatch.index + cueMatch[0].length, cueMatch.index + cueMatch[0].length + 180);
+      afterSlice = afterSlice
+        .replace(/\b\d{1,2}\s+de\s+[a-z]+\s+de\s+\d{4}\b/g, ' ')
+        .replace(/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g, ' ')
+        .replace(/\b\d{5,}\b/g, ' ');
+      var seqMatch = afterSlice.match(/(?:^|[^0-9\/.])(\d{1,2}(?:\s*,\s*\d{1,2})+(?:\s*e\s*\d{1,2})?)(?![0-9\/.])/);
+      if (!seqMatch) {
+        seqMatch = afterSlice.match(/(?:^|[^0-9\/.])(\d{1,2}(?:\s+e\s+\d{1,2})?)(?![0-9\/.])/);
+      }
+      if (seqMatch) {
+        var numsFound = seqMatch[1].match(/\d{1,2}/g) || [];
+        numsFound.forEach(function (n) {
+          var v = parseInt(n, 10);
+          if (attendedNums.indexOf(v) === -1) attendedNums.push(v);
+        });
+      }
+    }
+
+    if (!normProg) {
+      return {
+        isMulti: true,
+        missingVerso: true,
+        attendedNums: attendedNums,
+        attendedItems: [],
+        minicursoHours: 0,
+        minicursoCount: 0,
+        visitaCount: 0,
+        palestraCount: 0,
+        palestraHours: 0,
+        esportivaHours: 0,
+        socialHours: 0,
+        totalAttendedHours: 0
+      };
+    }
+
+    // Segmenta cada item numerado da programação (mesmo quando OCR une 2 colunas na mesma linha)
+    var itemRx = /(?:^|[\s\n])(\d{1,2})\s*(?:[-–.]\s*)?(palestra|minicurso|mini\s+curso|curso|workshop|visita\s+tecnica|viagem\s+tecnica|mesa\s*redonda|modulo|aula|dinamica|encontro|ciclo\s+de\s+debates|atividade\s+esportiva|evento\s+social|acao\s+social|acao\s+cultural|monitoria|feira\s+de\s+[a-z]+|apresentacao\s+de\s+[a-z]+|atividade)\s*[:;]/g;
+    var matches = [];
+    var m;
+    while ((m = itemRx.exec(normProg)) !== null) {
+      matches.push({ idx: m.index, num: parseInt(m[1], 10), kind: m[2] });
+    }
+
+    var hasPresencaTags = /\bpresenca\s*:\s*\d{1,2}:\d{2}\b/.test(normProg);
+    var attendedItems = [];
+    var minicursoHours = 0;
+    var minicursoCount = 0;
+    var visitaCount = 0;
+    var palestraCount = 0;
+    var palestraHours = 0;
+    var esportivaHours = 0;
+    var socialHours = 0;
+    var totalAttendedHours = 0;
+
+    for (var i = 0; i < matches.length; i++) {
+      var start = matches[i].idx;
+      var end = (i + 1 < matches.length) ? matches[i + 1].idx : normProg.length;
+      var seg = normProg.slice(start, end);
+      var num = matches[i].num;
+      var kind = matches[i].kind;
+
+      var presM = seg.match(/\bpresenca\s*:\s*(\d{1,2}):(\d{2})/);
+      var chM = seg.match(/carga\s+horari[ao]\s*:\s*(\d{1,2}):(\d{2})/);
+
+      var attended = false;
+      var hrs = 0;
+      if (hasPresencaTags) {
+        if (presM) {
+          hrs = parseHhMmToHours(presM[1], presM[2]);
+          attended = hrs > 0;
+        }
+      } else if (attendedNums.length) {
+        if (attendedNums.indexOf(num) !== -1) {
+          attended = true;
+          hrs = chM ? parseHhMmToHours(chM[1], chM[2]) : 0;
+        }
+      } else if (matches.length === 1 && chM) {
+        attended = true;
+        hrs = parseHhMmToHours(chM[1], chM[2]);
+      }
+
+      if (!attended) continue;
+
+      attendedItems.push({ num: num, kind: kind, hours: hrs, text: seg.slice(0, 140) });
+      totalAttendedHours += hrs;
+
+      if (/^(?:minicurso|mini\s+curso|curso|workshop|modulo|aula|dinamica)$/.test(kind)) {
+        minicursoCount++;
+        minicursoHours += hrs;
+      } else if (/^(?:visita\s+tecnica|viagem\s+tecnica)$/.test(kind)) {
+        visitaCount++;
+      } else if (/^atividade\s+esportiva$/.test(kind)) {
+        esportivaHours += hrs;
+      } else if (/^(?:evento\s+social|acao\s+social)$/.test(kind)) {
+        socialHours += hrs;
+      } else if (/^(?:palestra|mesa\s*redonda|ciclo\s+de\s+debates|encontro|feira\s+de\s+talentos)$/.test(kind)) {
+        palestraCount++;
+        palestraHours += hrs;
+      }
+    }
+
+    return {
+      isMulti: true,
+      missingVerso: false,
+      attendedNums: attendedNums,
+      attendedItems: attendedItems,
+      minicursoHours: Math.round(minicursoHours * 100) / 100,
+      minicursoCount: minicursoCount,
+      visitaCount: visitaCount,
+      palestraCount: palestraCount,
+      palestraHours: Math.round(palestraHours * 100) / 100,
+      esportivaHours: Math.round(esportivaHours * 100) / 100,
+      socialHours: Math.round(socialHours * 100) / 100,
+      totalAttendedHours: Math.round(totalAttendedHours * 100) / 100
+    };
+  }
+
+  function preprocessCanvasForOcr(canvas) {
+    try {
       var ctx = canvas.getContext('2d');
-      await page.render({ canvasContext: ctx, viewport: viewport }).promise;
-      var result = await ocrWorker.recognize(canvas);
-      text += (result && result.data ? result.data.text : '') + '\n';
+      var imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      var d = imgData.data;
+      for (var i = 0; i < d.length; i += 4) {
+        var gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        var adj = gray < 195 ? Math.max(0, (gray - 55) * 1.45) : 255;
+        d[i] = d[i + 1] = d[i + 2] = adj;
+      }
+      ctx.putImageData(imgData, 0, 0);
+    } catch (e) {}
+  }
+
+  async function runOcrOnPdfPages(pdfDoc, fileName, fileIdx, totalFiles, pageNums) {
+    if (!window.Tesseract || !pageNums || !pageNums.length) return { map: {}, ocrError: '' };
+    var ocrError = '';
+    try {
+      if (!ocrWorker) {
+        updateProgress('Carregando motor OCR (português) pela 1ª vez...', (fileIdx / totalFiles) * 100);
+        ocrWorker = await window.Tesseract.createWorker('por', 1, {
+          logger: function (m) {
+            if (m && m.status === 'recognizing text' && typeof m.progress === 'number') {
+              var subPct = ((fileIdx + m.progress * 0.9) / totalFiles) * 100;
+              updateProgress('OCR (' + (fileIdx + 1) + '/' + totalFiles + '): ' + fileName, subPct);
+            }
+          }
+        });
+      }
+    } catch (initErr) {
+      console.error('Erro ao inicializar Tesseract OCR:', initErr);
+      return { map: {}, ocrError: (initErr && initErr.message) ? initErr.message : 'falha ao iniciar OCR' };
     }
-    return text;
+
+    var results = {};
+    var limit = Math.min(pageNums.length, 4);
+    for (var k = 0; k < limit; k++) {
+      var p = pageNums[k];
+      try {
+        updateProgress(
+          'OCR (' + (fileIdx + 1) + '/' + totalFiles + ') pág. ' + p + '/' + pdfDoc.numPages + ': ' + fileName,
+          ((fileIdx + ((k + 1) / (limit + 1))) / totalFiles) * 100
+        );
+        var page = await pdfDoc.getPage(p);
+        var baseVp = page.getViewport({ scale: 1.0 });
+        var targetScale = Math.min(3.0, Math.max(2.0, 1600 / Math.max(baseVp.width, baseVp.height, 400)));
+        var viewport = page.getViewport({ scale: targetScale });
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.round(viewport.width);
+        canvas.height = Math.round(viewport.height);
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+        preprocessCanvasForOcr(canvas);
+        var result = await ocrWorker.recognize(canvas);
+        results[p] = (result && result.data ? result.data.text : '').trim();
+      } catch (pgErr) {
+        console.error('Erro de OCR na pág.', p, fileName, pgErr);
+        ocrError = (pgErr && pgErr.message) ? pgErr.message : 'erro durante OCR';
+      }
+    }
+    return { map: results, ocrError: ocrError };
   }
 
   async function readPdfFile(file, idx, total) {
     var arrayBuf = await file.arrayBuffer();
     var bytes = new Uint8Array(arrayBuf);
-    var text = '';
+    var pages = [];
+    var pageGarbled = [];
+    var pageStrippedLen = [];
     var usedOcr = false;
     var readError = false;
+    var errMsg = '';
+    var numPages = 0;
 
     try {
-      if (window.pdfjsLib) {
-        var pdfDoc = await openPdfDocument(bytes);
-        for (var p = 1; p <= pdfDoc.numPages; p++) {
-          var page = await pdfDoc.getPage(p);
-          var content = await page.getTextContent();
-          text += content.items.map(function (it) { return it.str; }).join(' ') + '\n';
+      if (!window.pdfjsLib) {
+        throw new Error('Biblioteca pdf.js não carregada (verifique a conexão com a internet).');
+      }
+      var pdfDoc = await openPdfDocument(bytes);
+      numPages = pdfDoc.numPages;
+
+      var pagesNeedingOcr = [];
+      for (var p = 1; p <= numPages; p++) {
+        var page = await pdfDoc.getPage(p);
+        var content = await page.getTextContent();
+        var pText = extractPageTextSmart(content).trim();
+        pages.push(pText);
+
+        var stripped = stripSeiBoilerplate(normalizeText(pText));
+        var garb = looksGarbled(pText);
+        pageGarbled.push(garb);
+        pageStrippedLen.push(stripped.length);
+
+        if (stripped.length < 120 || garb) {
+          pagesNeedingOcr.push(p);
         }
-        if (normalizeText(text).length < 30 && enableOcrEl.checked) {
-          usedOcr = true;
-          var ocrText = await runOcrOnPdf(pdfDoc, file.name, idx, total);
-          if (normalizeText(ocrText).length > normalizeText(text).length) {
-            text = ocrText;
+      }
+
+      var fullStripped = stripSeiBoilerplate(normalizeText(pages.join(' ')));
+      var initialCls = classifyCertificate(fullStripped, '');
+      if (!pagesNeedingOcr.length && initialCls.ruleId === 'REVISAR' && fullStripped.length < 400) {
+        for (var q = 1; q <= Math.min(numPages, 3); q++) pagesNeedingOcr.push(q);
+      }
+
+      if (pagesNeedingOcr.length > 0) {
+        usedOcr = true;
+        var ocrOut = await runOcrOnPdfPages(pdfDoc, file.name, idx, total, pagesNeedingOcr);
+        if (ocrOut.ocrError && !Object.keys(ocrOut.map).length) {
+          errMsg = 'OCR: ' + ocrOut.ocrError;
+        }
+        Object.keys(ocrOut.map).forEach(function (k) {
+          var pNum = parseInt(k, 10);
+          var ocrTxt = ocrOut.map[k] || '';
+          var normOcr = normalizeText(ocrTxt);
+          var existing = pages[pNum - 1] || '';
+          if (normOcr.length >= 15) {
+            if (pageGarbled[pNum - 1] || pageStrippedLen[pNum - 1] < 120) {
+              pages[pNum - 1] = ocrTxt;
+            } else {
+              pages[pNum - 1] = existing + '\n' + ocrTxt;
+            }
           }
-        }
-      } else {
-        readError = true;
+        });
       }
     } catch (err) {
       console.error('Erro ao ler PDF:', file.name, err);
       readError = true;
+      errMsg = err && err.message ? err.message : 'erro de leitura';
     }
 
-    return { text: text, bytes: bytes, usedOcr: usedOcr, readError: readError };
+    var parts = splitFrontAndVerso(pages);
+    var multiInfo = parseMultiActivityCertificate(parts.frontText, parts.programText);
+
+    return {
+      text: parts.combinedText,
+      frontText: parts.frontText,
+      programText: parts.programText,
+      syllabusText: parts.syllabusText,
+      pages: pages,
+      numPages: numPages,
+      validPageCount: parts.validPageCount,
+      multiInfo: multiInfo,
+      bytes: bytes,
+      usedOcr: usedOcr,
+      readError: readError,
+      errMsg: errMsg
+    };
   }
 
   // =========================================================================
-  // 6. PROCESSAMENTO DOS ARQUIVOS (SELETOR + DRAG-AND-DROP DE ARQUIVOS/PASTAS)
+  // 6. CAPTURA SÍNCRONA DE DRAG-AND-DROP (ARQUIVOS SOLTOS + PASTAS)
   // =========================================================================
-  async function collectDroppedFiles(dataTransfer) {
-    var files = [];
-    if (!dataTransfer) return files;
+  function captureDropPayloadSync(dataTransfer) {
+    var directFiles = [];
+    var entries = [];
+    var hasDirectory = false;
 
-    var dtItems = dataTransfer.items;
-    if (dtItems && dtItems.length && dtItems[0].webkitGetAsEntry) {
-      var entries = [];
-      for (var i = 0; i < dtItems.length; i++) {
-        var entry = dtItems[i].webkitGetAsEntry();
-        if (entry) entries.push(entry);
+    if (!dataTransfer) {
+      return { directFiles: directFiles, entries: entries, hasDirectory: hasDirectory };
+    }
+
+    // 1) Captura síncrona obrigatória de dataTransfer.files (evita expiração após await)
+    if (dataTransfer.files && dataTransfer.files.length) {
+      for (var i = 0; i < dataTransfer.files.length; i++) {
+        if (dataTransfer.files[i]) directFiles.push(dataTransfer.files[i]);
       }
-      async function walkEntry(en) {
-        if (en.isFile) {
-          var f = await new Promise(function (resolve) { en.file(resolve, function () { resolve(null); }); });
-          if (f) files.push(f);
-        } else if (en.isDirectory) {
-          var reader = en.createReader();
-          var batch;
-          do {
-            batch = await new Promise(function (resolve) { reader.readEntries(resolve, function () { resolve([]); }); });
-            for (var j = 0; j < batch.length; j++) {
-              await walkEntry(batch[j]);
+    }
+
+    // 2) Inspeciona dataTransfer.items sincronamente para fallback e pastas
+    if (dataTransfer.items && dataTransfer.items.length) {
+      for (var j = 0; j < dataTransfer.items.length; j++) {
+        var item = dataTransfer.items[j];
+        if (!item || item.kind !== 'file') continue;
+
+        if (!directFiles.length && typeof item.getAsFile === 'function') {
+          try {
+            var gf = item.getAsFile();
+            if (gf) directFiles.push(gf);
+          } catch (e) {}
+        }
+
+        if (typeof item.webkitGetAsEntry === 'function') {
+          try {
+            var entry = item.webkitGetAsEntry();
+            if (entry) {
+              entries.push(entry);
+              if (entry.isDirectory) hasDirectory = true;
             }
-          } while (batch.length > 0);
+          } catch (e) {}
         }
       }
-      for (var k = 0; k < entries.length; k++) {
-        await walkEntry(entries[k]);
+    }
+
+    return { directFiles: directFiles, entries: entries, hasDirectory: hasDirectory };
+  }
+
+  function readFileEntrySafe(entry) {
+    return new Promise(function (resolve) {
+      var settled = false;
+      var timer = setTimeout(function () {
+        if (!settled) { settled = true; resolve(null); }
+      }, 3000);
+      try {
+        entry.file(
+          function (f) {
+            if (!settled) { settled = true; clearTimeout(timer); resolve(f); }
+          },
+          function () {
+            if (!settled) { settled = true; clearTimeout(timer); resolve(null); }
+          }
+        );
+      } catch (e) {
+        if (!settled) { settled = true; clearTimeout(timer); resolve(null); }
+      }
+    });
+  }
+
+  async function resolveDroppedFiles(payload) {
+    // Se não há pasta envolvida, usa imediatamente os arquivos já capturados sincronamente
+    if (!payload.hasDirectory) {
+      return payload.directFiles;
+    }
+
+    var collected = [];
+    async function walkEntry(en) {
+      if (!en) return;
+      if (en.isFile) {
+        var f = await readFileEntrySafe(en);
+        if (f) collected.push(f);
+      } else if (en.isDirectory) {
+        var reader = en.createReader();
+        var batch;
+        do {
+          batch = await new Promise(function (resolve) {
+            try {
+              reader.readEntries(resolve, function () { resolve([]); });
+            } catch (e) {
+              resolve([]);
+            }
+          });
+          for (var i = 0; i < batch.length; i++) {
+            await walkEntry(batch[i]);
+          }
+        } while (batch.length > 0);
       }
     }
 
-    if (!files.length && dataTransfer.files && dataTransfer.files.length) {
-      files = Array.prototype.slice.call(dataTransfer.files);
+    for (var k = 0; k < payload.entries.length; k++) {
+      await walkEntry(payload.entries[k]);
     }
-    return files;
+
+    return collected.length ? collected : payload.directFiles;
+  }
+
+  function getEven3BaseKey(normFront) {
+    if (!/\b(parte\s*[123]|turno\s*(?:manha|tarde|noite)|periodo\s*(?:manha|tarde|noite))\b/.test(normFront)) {
+      return '';
+    }
+    var dateM = normFront.match(/\b(\d{1,2}\/\d{1,2}\/\d{4})\b/);
+    var cleaned = normFront
+      .replace(/\bparte\s*\d+\s*[-–]?\s*(?:manha|tarde|noite)?\b/g, ' ')
+      .replace(/\b(?:das\s+)?\d{1,2}:\d{2}\s*(?:as|a)\s*\d{1,2}:\d{2}\b/g, ' ')
+      .replace(/\b\d{6,}(?:\.\d+)*\b/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    var titleM = cleaned.match(/participou\s+d[oa]\s+([^.,;]{8,80})/);
+    if (!titleM) return '';
+    return (titleM[1].trim() + '|' + (dateM ? dateM[1] : '')).toLowerCase();
+  }
+
+  function getCpaEditionKey(normFront) {
+    var m = normFront.match(/avaliacao\s+institucional\s+(\d{4}(?:\/[12])?)/);
+    return m ? ('cpa|' + m[1]) : '';
   }
 
   async function processFiles(rawFiles) {
@@ -1221,11 +2448,18 @@
     var ignoredCount = list.length - pdfs.length;
 
     if (!pdfs.length) {
-      statusEl.textContent = 'Nenhum arquivo PDF encontrado. Somente arquivos .pdf são aceitos.';
+      statusEl.textContent = 'Nenhum arquivo PDF encontrado no envio. Somente arquivos .pdf são aceitos.';
       return;
     }
 
     startProgress('Iniciando leitura dos certificados...', 2);
+
+    var seenEventKeys = {};
+    var seenCpaKeys = {};
+    items.forEach(function (ex) {
+      if (ex.even3Key) seenEventKeys[ex.even3Key] = true;
+      if (ex.cpaKey) seenCpaKeys[ex.cpaKey] = true;
+    });
 
     for (var i = 0; i < pdfs.length; i++) {
       var f = pdfs[i];
@@ -1233,61 +2467,192 @@
       statusEl.textContent = 'Processando ' + (i + 1) + ' de ' + pdfs.length + ': ' + f.name;
 
       var res = await readPdfFile(f, i, pdfs.length);
-      var normContent = normalizeText(res.text);
-      var normFull = normalizeText(res.text + ' ' + f.name.replace(/[_-]+/g, ' '));
+      var normFront = normalizeText(res.frontText || res.text || '');
+      var normProgram = normalizeText(res.programText || '');
+      var normSyllabus = normalizeText(res.syllabusText || '');
+      var normContent = normalizeText(res.text || '');
+      var normFilename = normalizeText(f.name.replace(/\.pdf$/i, ''));
+      var normFull = (normContent + ' ' + normFilename).trim();
 
       var fingerprint = normContent.length >= 40 ? normContent : (f.name.toLowerCase() + '|' + f.size);
       var isDup = seenHashes.has(fingerprint);
       seenHashes.add(fingerprint);
 
-      var cls = classifyText(normFull);
+      var dupReason = isDup ? 'possível duplicata de certificado já carregado' : '';
+
+      var cpaKey = getCpaEditionKey(normFront);
+      if (!isDup && cpaKey && seenCpaKeys[cpaKey]) {
+        isDup = true;
+        dupReason = 'Avaliação Institucional da mesma edição já carregada';
+      }
+      if (cpaKey) seenCpaKeys[cpaKey] = true;
+
+      var even3Key = getEven3BaseKey(normFront);
+      if (!isDup && even3Key && seenEventKeys[even3Key]) {
+        isDup = true;
+        dupReason = 'parte adicional do mesmo evento (Parte 1 + Parte 2 contam como 1 evento)';
+      }
+      if (even3Key) seenEventKeys[even3Key] = true;
+
+      var cls = classifyCertificate(normFront, normFilename, normProgram, normSyllabus);
       var rule = RULE_MAP[cls.ruleId] || RULE_MAP.REVISAR;
+      var activityDates = extractActivityDates((normFront + ' ' + normProgram).trim());
+      var multi = res.multiInfo || { isMulti: false };
       var value = 1;
       var notes = [];
+      var extraSplits = [];
 
       if (res.readError) {
-        notes.push('falha ao ler texto (confira manualmente)');
-      } else if (normContent.length < 30) {
-        notes.push('sem texto legível (escolha o item e preencha a base)');
+        notes.push('falha na leitura (' + res.errMsg + ')');
+      } else if (normContent.length < 20) {
+        notes.push('sem texto legível mesmo com OCR (preencha manualmente)');
+      }
+
+      if (cls.reason) {
+        notes.push('critério: ' + cls.reason);
       }
 
       if (res.usedOcr) {
-        notes.push('lido por OCR: confira os dados');
+        notes.push('lido com OCR: confira os dados');
       }
 
-      if (rule.mode === 'ch') {
-        var hInfo = extractHours(normFull);
-        value = hInfo.val;
-        if (hInfo.note) notes.push(hInfo.note);
-      } else if (rule.mode === 'sem') {
-        value = extractSemesters(normFull);
-      } else if (rule.mode === 'unit') {
-        value = 1;
-      } else {
-        var hFallback = extractHours(normFull);
-        value = hFallback.val;
+      // Tratamento especial para certificados multiatividade (CAEX / DAEM com programação no verso)
+      var multiHandled = false;
+      if (multi.isMulti && !multi.missingVerso && !cls.autoExclude && multi.attendedItems && multi.attendedItems.length > 0) {
+        if (rule.id === 'G1-I' && (multi.esportivaHours > 0 || multi.totalAttendedHours > 0)) {
+          value = multi.esportivaHours || multi.totalAttendedHours;
+          notes.push('horas somadas do verso (' + value + 'h)');
+          multiHandled = true;
+        } else if (rule.id === 'G1-II' && multi.totalAttendedHours > 0) {
+          value = multi.totalAttendedHours;
+          notes.push('presença registrada no verso (' + value + 'h)');
+          multiHandled = true;
+        } else if (rule.id === 'G2-V' && (multi.socialHours > 0 || multi.totalAttendedHours > 0)) {
+          value = multi.totalAttendedHours || multi.socialHours;
+          notes.push('horas de ação social somadas do verso (' + value + 'h)');
+          multiHandled = true;
+        } else if (multi.visitaCount > 0 && multi.palestraCount === 0 && multi.minicursoCount === 0) {
+          rule = RULE_MAP['G3-XX'];
+          value = multi.visitaCount;
+          notes.push('somente visita(s) técnica(s) frequentada(s) no verso');
+          multiHandled = true;
+        } else if (rule.id === 'G3-I' || (multi.minicursoHours > 0 && multi.palestraCount === 0 && multi.visitaCount === 0)) {
+          rule = RULE_MAP['G3-I'];
+          value = multi.minicursoHours || multi.totalAttendedHours;
+          notes.push('minicurso(s)/módulo(s) somados do verso (' + value + 'h)');
+          multiHandled = true;
+        } else {
+          // Evento principal (Semana/Jornada/Workshop/Ciclo de Palestras) + possíveis desdobramentos
+          if (rule.id === 'G3-II') {
+            value = multi.palestraHours || multi.totalAttendedHours || 1;
+            notes.push(multi.palestraCount + ' palestra(s) no verso (' + value + 'h)');
+          } else if (rule.mode === 'unit') {
+            value = 1;
+            notes.push('evento com ' + multi.attendedItems.length + ' atividade(s) no verso');
+          }
+          multiHandled = true;
+
+          if (multi.minicursoHours > 0 && rule.id !== 'G3-I') {
+            extraSplits.push({
+              suffix: ' [Minicurso(s) do verso]',
+              ruleId: 'G3-I',
+              value: multi.minicursoHours,
+              note: 'desdobrado automaticamente do verso (' + multi.minicursoCount + ' minicurso(s) = ' + multi.minicursoHours + 'h)'
+            });
+          }
+          if (multi.visitaCount > 0 && rule.id !== 'G3-XX') {
+            extraSplits.push({
+              suffix: ' [Visita(s) Técnica(s) do verso]',
+              ruleId: 'G3-XX',
+              value: multi.visitaCount,
+              note: 'desdobrado automaticamente do verso (' + multi.visitaCount + ' visita(s) técnica(s))'
+            });
+          }
+        }
       }
 
-      if (isDup) {
-        notes.push('possível duplicata de certificado já carregado');
+      if (!multiHandled) {
+        if (rule.mode === 'ch') {
+          var hInfo = extractHours((normFront + ' ' + normProgram).trim(), rule.id);
+          if (hInfo.val === null && normSyllabus) {
+            hInfo = extractHours(normFull, rule.id);
+          }
+          value = hInfo.val;
+          if (hInfo.note) notes.push(hInfo.note);
+        } else if (rule.mode === 'sem') {
+          value = extractSemesters((normFront + ' ' + normFilename).trim());
+        } else if (rule.mode === 'unit') {
+          value = 1;
+        } else {
+          var hFallback = extractHours(normFull, rule.id);
+          value = hFallback.val;
+        }
       }
 
-      var lowConf = cls.confidence === 'baixa' || res.usedOcr || res.readError || normContent.length < 30 || (rule.mode === 'ch' && value === null);
+      if (isDup && dupReason) {
+        notes.push(dupReason);
+      }
 
-      items.push({
+      var baseItem = {
         id: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
         name: f.name,
         bytes: res.bytes,
         ruleId: rule.id,
         value: value,
-        include: !isDup,
+        include: !isDup && !cls.autoExclude,
         usedOcr: res.usedOcr,
         isDup: isDup,
-        lowConfidence: lowConf,
-        notes: notes.join('; '),
-        snippet: res.text.replace(/\s+/g, ' ').trim().slice(0, 180),
+        isMultiSplit: false,
+        docType: cls.docType || 'certificado',
+        normContent: normContent,
+        activityDates: activityDates,
+        missingVerso: !!(multi.isMulti && multi.missingVerso),
+        even3Key: even3Key,
+        cpaKey: cpaKey,
+        baseFlags: (cls.flags || []).slice(),
+        alerts: [],
+        lowConfidence: false,
+        notes: notes.join(' · '),
+        snippet: res.text.replace(/\s+/g, ' ').trim().slice(0, 600),
         score: 0
-      });
+      };
+
+      baseItem.alerts = evaluateAuditAlerts(baseItem);
+      baseItem.lowConfidence = cls.confidence === 'baixa' || res.usedOcr || res.readError || normContent.length < 20 || (rule.mode === 'ch' && value === null) || baseItem.alerts.length > 0;
+      items.push(baseItem);
+
+      // Adiciona itens desdobrados (minicursos / visitas técnicas do mesmo certificado)
+      if (!isDup && !cls.autoExclude && extraSplits.length > 0) {
+        for (var s = 0; s < extraSplits.length; s++) {
+          var sp = extraSplits[s];
+          var spItem = {
+            id: 'doc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7) + '_s' + s,
+            name: f.name + sp.suffix,
+            bytes: res.bytes,
+            ruleId: sp.ruleId,
+            value: sp.value,
+            include: true,
+            usedOcr: res.usedOcr,
+            isDup: false,
+            isMultiSplit: true,
+            docType: 'certificado',
+            normContent: normContent,
+            activityDates: activityDates,
+            missingVerso: false,
+            even3Key: '',
+            cpaKey: '',
+            baseFlags: [],
+            alerts: [],
+            lowConfidence: res.usedOcr,
+            notes: sp.note,
+            snippet: res.text.replace(/\s+/g, ' ').trim().slice(0, 600),
+            score: 0
+          };
+          spItem.alerts = evaluateAuditAlerts(spItem);
+          if (spItem.alerts.length > 0) spItem.lowConfidence = true;
+          items.push(spItem);
+        }
+      }
 
       updateProgress('Classificado ' + (i + 1) + '/' + pdfs.length + ': ' + f.name, ((i + 1) / pdfs.length) * 100);
     }
@@ -1306,8 +2671,12 @@
     syncControls();
     stopProgress('Leitura e classificação concluídas');
 
+    var classifiedCount = items.filter(function (x) { return x.ruleId !== 'REVISAR'; }).length;
     var toReview = items.filter(function (x) { return x.include && x.lowConfidence; }).length;
-    var msg = items.length + ' certificado(s) PDF na lista. ' + toReview + ' marcado(s) em amarelo para conferência.';
+    var alertCount = items.filter(function (x) { return x.alerts && x.alerts.length > 0; }).length;
+    var msg = items.length + ' registro(s) gerado(s) (' + classifiedCount + ' pré-classificado(s), ' + toReview + ' em amarelo para conferência';
+    if (alertCount > 0) msg += ', ' + alertCount + ' com alerta(s) de auditoria';
+    msg += ').';
     if (ignoredCount > 0) msg += ' (' + ignoredCount + ' arquivo(s) não-PDF ignorado(s)).';
     statusEl.textContent = msg;
   }
@@ -1354,6 +2723,21 @@
     return { totals: totals, geral: geral, includedCount: includedCount };
   }
 
+  function refreshAuditAlerts() {
+    if (!items.length) {
+      syncControls();
+      return;
+    }
+    items.forEach(function (it) {
+      var r = RULE_MAP[it.ruleId] || RULE_MAP.REVISAR;
+      it.alerts = evaluateAuditAlerts(it);
+      it.lowConfidence = (it.ruleId === 'REVISAR') || it.usedOcr || (r.mode === 'ch' && it.value === null) || (it.alerts.length > 0);
+    });
+    renderTable();
+    recalculate();
+    syncControls();
+  }
+
   function recalculate() {
     var calc = computeTotals();
 
@@ -1365,8 +2749,9 @@
       if (scoreCell) scoreCell.textContent = fmtHours(it.score);
       if (factorCell) factorCell.textContent = r.fLabel;
       if (row) {
+        var hasAlerts = it.alerts && it.alerts.length > 0;
         row.classList.toggle('is-excluded', !it.include);
-        row.classList.toggle('is-low', it.include && (it.lowConfidence || it.ruleId === 'REVISAR' || it.value === null));
+        row.classList.toggle('is-low', it.include && (it.lowConfidence || it.ruleId === 'REVISAR' || it.value === null || hasAlerts));
       }
     });
 
@@ -1396,21 +2781,37 @@
     tbodyEl.innerHTML = '';
     items.forEach(function (it, idx) {
       var r = RULE_MAP[it.ruleId] || RULE_MAP.REVISAR;
+      var alerts = Array.isArray(it.alerts) ? it.alerts : [];
+      var hasAlerts = alerts.length > 0;
+
       var tr = document.createElement('tr');
       tr.id = 'ac-row-' + idx;
       if (!it.include) tr.className = 'is-excluded';
-      else if (it.lowConfidence || it.ruleId === 'REVISAR' || it.value === null) tr.className = 'is-low';
+      else if (it.lowConfidence || it.ruleId === 'REVISAR' || it.value === null || hasAlerts) tr.className = 'is-low';
 
       var tags = '';
+      if (it.ruleId !== 'REVISAR' && !it.lowConfidence && !hasAlerts) tags += '<span class="unifal-ac-tag unifal-ac-tag-ok">Auto</span>';
+      if (it.isMultiSplit) tags += '<span class="unifal-ac-tag unifal-ac-tag-multi">Desdobrado</span>';
       if (it.usedOcr) tags += '<span class="unifal-ac-tag unifal-ac-tag-ocr">OCR</span>';
       if (it.isDup) tags += '<span class="unifal-ac-tag unifal-ac-tag-dup">Duplicado</span>';
       if (it.ruleId === 'REVISAR') tags += '<span class="unifal-ac-tag unifal-ac-tag-warn">Classificar</span>';
+      if (hasAlerts) tags += '<span class="unifal-ac-tag unifal-ac-tag-alert">' + (alerts.length === 1 ? 'Alerta' : alerts.length + ' Alertas') + '</span>';
+
+      var alertBlock = hasAlerts
+        ? '<span class="unifal-ac-alert-list">&#9888; ' + alerts.map(escapeHtml).join(' · ') + '</span>'
+        : '';
+
+      var snippetBlock = it.snippet
+        ? '<details class="unifal-ac-snippet-details"><summary>Ver texto extraído</summary><div class="unifal-ac-snippet-box">' + escapeHtml(it.snippet) + '</div></details>'
+        : '<span class="unifal-ac-file-meta">Nenhum texto extraído deste PDF.</span>';
 
       tr.innerHTML =
-        '<td title="' + escapeHtml(it.snippet) + '">' +
+        '<td>' +
           '<strong>' + escapeHtml(it.name) + '</strong>' +
           (tags ? '<div>' + tags + '</div>' : '') +
           (it.notes ? '<span class="unifal-ac-file-meta">' + escapeHtml(it.notes) + '</span>' : '') +
+          alertBlock +
+          snippetBlock +
         '</td>' +
         '<td><select data-idx="' + idx + '" data-k="ruleId">' + optionsCache + '</select></td>' +
         '<td>' +
@@ -1505,10 +2906,20 @@
   }
 
   // =========================================================================
-  // 8. EVENTOS DE INTERFACE E DRAG-AND-DROP
+  // 8. EVENTOS DE INTERFACE E DRAG-AND-DROP ROBUSTO
   // =========================================================================
-  nomeEl.addEventListener('input', syncControls);
+  var auditDebounceTimer = null;
+  nomeEl.addEventListener('input', function () {
+    syncControls();
+    if (!items.length) return;
+    if (auditDebounceTimer) clearTimeout(auditDebounceTimer);
+    auditDebounceTimer = setTimeout(refreshAuditAlerts, 300);
+  });
   matEl.addEventListener('input', syncControls);
+  if (ingressoEl) {
+    ingressoEl.addEventListener('change', refreshAuditAlerts);
+    ingressoEl.addEventListener('input', refreshAuditAlerts);
+  }
   confirmEl.addEventListener('change', syncControls);
 
   btnSelectFile.addEventListener('click', function (e) {
@@ -1540,32 +2951,91 @@
     processFiles(e.target.files);
   });
 
-  // Previne o navegador de abrir o PDF se solto fora da zona
-  ['dragover', 'drop'].forEach(function (ev) {
-    window.addEventListener(ev, function (e) { e.preventDefault(); });
-  });
+  function clearDragVisuals() {
+    dropzoneEl.classList.remove('is-dragover');
+    dropzoneEl.classList.remove('is-page-drag');
+    dropzoneTitleEl.textContent = defaultDropTitle;
+    if (pageDragTimer) {
+      clearTimeout(pageDragTimer);
+      pageDragTimer = null;
+    }
+  }
 
-  ['dragenter', 'dragover'].forEach(function (ev) {
-    dropzoneEl.addEventListener(ev, function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
-      dropzoneEl.classList.add('is-dragover');
+  function handleDropEvent(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    clearDragVisuals();
+
+    // Captura síncrona obrigatória ANTES de qualquer operação async
+    var payload = captureDropPayloadSync(e.dataTransfer);
+
+    if (!payload.directFiles.length && !payload.entries.length) {
+      statusEl.textContent = 'Nenhum arquivo recebido ao soltar. Se estiver arrastando de um ZIP ou e-mail, extraia/salve no PC antes ou use "Selecionar PDFs".';
+      return;
+    }
+
+    statusEl.textContent = 'Arquivos recebidos! Preparando leitura...';
+    resolveDroppedFiles(payload).then(function (files) {
+      processFiles(files);
+    }).catch(function (err) {
+      console.error('Erro ao ler arquivos soltos:', err);
+      if (payload.directFiles.length) {
+        processFiles(payload.directFiles);
+      } else {
+        statusEl.textContent = 'Não foi possível ler os arquivos arrastados. Tente clicar em "Selecionar PDFs".';
+      }
     });
-  });
+  }
+
+  // Impede o navegador de abrir o PDF em nova aba se solto fora da caixa e destaca a zona de drop
+  document.addEventListener('dragenter', function (e) {
+    e.preventDefault();
+    dropzoneEl.classList.add('is-page-drag');
+  }, false);
+
+  document.addEventListener('dragover', function (e) {
+    e.preventDefault();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+    dropzoneEl.classList.add('is-page-drag');
+    if (pageDragTimer) clearTimeout(pageDragTimer);
+    pageDragTimer = setTimeout(clearDragVisuals, 250);
+  }, false);
+
+  document.addEventListener('drop', function (e) {
+    // Se soltar em qualquer parte da página com arquivos, processa diretamente em vez de descartar
+    if (e.dataTransfer && ((e.dataTransfer.files && e.dataTransfer.files.length) || (e.dataTransfer.items && e.dataTransfer.items.length))) {
+      handleDropEvent(e);
+    } else {
+      e.preventDefault();
+      clearDragVisuals();
+    }
+  }, false);
+
+  dropzoneEl.addEventListener('dragenter', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    dropzoneEl.classList.add('is-dragover');
+    dropzoneTitleEl.textContent = 'Solte aqui para iniciar a classificação dos PDFs';
+  }, false);
+
+  dropzoneEl.addEventListener('dragover', function (e) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+    dropzoneEl.classList.add('is-dragover');
+    dropzoneTitleEl.textContent = 'Solte aqui para iniciar a classificação dos PDFs';
+    if (pageDragTimer) clearTimeout(pageDragTimer);
+    pageDragTimer = setTimeout(clearDragVisuals, 250);
+  }, false);
 
   dropzoneEl.addEventListener('dragleave', function (e) {
-    if (e.relatedTarget && dropzoneEl.contains(e.relatedTarget)) return;
-    dropzoneEl.classList.remove('is-dragover');
-  });
-
-  dropzoneEl.addEventListener('drop', async function (e) {
     e.preventDefault();
     e.stopPropagation();
     dropzoneEl.classList.remove('is-dragover');
-    var dropped = await collectDroppedFiles(e.dataTransfer);
-    processFiles(dropped);
-  });
+    dropzoneTitleEl.textContent = defaultDropTitle;
+  }, false);
+
+  dropzoneEl.addEventListener('drop', handleDropEvent, false);
 
   tbodyEl.addEventListener('input', function (e) {
     var t = e.target;
@@ -1596,19 +3066,22 @@
     if (k === 'include') {
       it.include = t.checked;
     } else if (k === 'ruleId') {
+      var prevRule = RULE_MAP[it.ruleId] || RULE_MAP.REVISAR;
       it.ruleId = t.value;
       var newRule = RULE_MAP[t.value] || RULE_MAP.REVISAR;
       if ((newRule.mode === 'unit' || newRule.mode === 'sem') && (it.value === null || it.value > 20)) {
-        it.value = 1;
-        var valInput = tbodyEl.querySelector('input[data-idx="' + i + '"][data-k="value"]');
-        if (valInput) {
-          valInput.value = '1';
-          valInput.classList.remove('is-missing');
-        }
+        it.value = (newRule.mode === 'sem' && it.normContent) ? extractSemesters(it.normContent) : 1;
+      } else if (newRule.mode === 'ch' && prevRule.mode !== 'ch' && it.normContent) {
+        var reHours = extractHours(it.normContent, newRule.id);
+        if (reHours.val !== null) it.value = reHours.val;
       }
-      var unitEl = document.getElementById('ac-unit-' + i);
-      if (unitEl) unitEl.textContent = newRule.unitHint;
-      it.lowConfidence = (t.value === 'REVISAR');
+      it.alerts = evaluateAuditAlerts(it);
+      it.lowConfidence = (t.value === 'REVISAR') || (newRule.mode === 'ch' && it.value === null) || (it.alerts.length > 0);
+      confirmEl.checked = false;
+      renderTable();
+      recalculate();
+      syncControls();
+      return;
     }
 
     confirmEl.checked = false;
@@ -1710,12 +3183,9 @@
       var studentName = toWinAnsi(nomeEl.value.trim());
       var studentMat = toWinAnsi(matEl.value.trim());
 
-      // ---------------------------------------------------------------------
       // PÁGINA 1: APÊNDICE A (FORMULÁRIO DE REQUISIÇÃO)
-      // ---------------------------------------------------------------------
       var p1 = merged.addPage([A4_W, A4_H]);
 
-      // Cabeçalho visual limpo
       p1.drawRectangle({ x: 0, y: A4_H - 96, width: A4_W, height: 96, color: cPrimary });
       p1.drawRectangle({ x: 0, y: A4_H - 101, width: A4_W, height: 5, color: cAccent });
       p1.drawText(toWinAnsi('UNIVERSIDADE FEDERAL DE ALFENAS - UNIFAL-MG'), { x: M, y: A4_H - 38, size: 12, font: fontBold, color: cWhite });
@@ -1744,7 +3214,6 @@
       });
 
       y -= 18;
-      // Quadro resumo preliminar
       p1.drawRectangle({ x: M, y: y - 102, width: CONTENT_W, height: 102, color: cPrimarySoft, borderColor: cBorder, borderWidth: 1 });
       p1.drawText(toWinAnsi('RESUMO PRELIMINAR DA SOLICITAÇÃO (CONFORME APÊNDICE B)'), { x: M + 14, y: y - 22, size: 9.5, font: fontBold, color: cPrimaryDark });
       p1.drawText(toWinAnsi('Grupo 1 (Formação Social, Humana e Cultural): ' + fmtHours(calc.totals[1]) + ' h'), { x: M + 14, y: y - 42, size: 9.5, font: font, color: cText });
@@ -1769,13 +3238,10 @@
         x: M, y: 34, size: 8, font: font, color: cMuted
       });
 
-      // ---------------------------------------------------------------------
       // PÁGINAS SEGUINTES: APÊNDICE B COMPLETO (TABELA DE PONTUAÇÃO)
-      // ---------------------------------------------------------------------
       var curPage = null;
       var curY = 0;
 
-      // Colunas da tabela (largura total = CONTENT_W = 503.28)
       var cols = [
         { x: M,       w: 270, title: 'Descrição da Atividade', align: 'left' },
         { x: M + 270, w: 62,  title: 'Horas/Part.',            align: 'center' },
@@ -1806,11 +3272,9 @@
 
       function drawTableHeader(groupTitle) {
         if (curY < 110) newApbPage(false);
-        // Faixa do Grupo
         curPage.drawRectangle({ x: M, y: curY - 18, width: CONTENT_W, height: 18, color: cPrimary });
         curPage.drawText(toWinAnsi(groupTitle), { x: M + 6, y: curY - 13, size: 8.8, font: fontBold, color: cWhite });
         curY -= 18;
-        // Cabeçalho de colunas
         curPage.drawRectangle({ x: M, y: curY - 16, width: CONTENT_W, height: 16, color: cPrimarySoft, borderColor: cBorder, borderWidth: 0.6 });
         cols.forEach(function (c) {
           curPage.drawText(toWinAnsi(c.title), { x: c.x + 4, y: curY - 11.5, size: 7.5, font: fontBold, color: cPrimaryDark });
@@ -1843,7 +3307,6 @@
           var rowBg = matching.length ? PDFLib.rgb(240 / 255, 249 / 255, 255 / 255) : cWhite;
           curPage.drawRectangle({ x: M, y: curY - rowH, width: CONTENT_W, height: rowH, color: rowBg, borderColor: cBorder, borderWidth: 0.5 });
 
-          // Linhas verticais
           for (var ci = 1; ci < cols.length; ci++) {
             curPage.drawLine({ start: { x: cols[ci].x, y: curY }, end: { x: cols[ci].x, y: curY - rowH }, thickness: 0.4, color: cBorder });
           }
@@ -1868,7 +3331,6 @@
           curY -= rowH;
         });
 
-        // Linha de subtotal do grupo
         if (curY - 22 < 52) newApbPage(false);
         curPage.drawRectangle({ x: M, y: curY - 19, width: CONTENT_W, height: 19, color: cPrimarySoft, borderColor: cBorder, borderWidth: 0.6 });
         curPage.drawText(toWinAnsi('Subtotal Grupo ' + g), { x: cols[0].x + 6, y: curY - 13, size: 8.3, font: fontBold, color: cPrimaryDark });
@@ -1876,7 +3338,6 @@
         curY -= 28;
       });
 
-      // Linha de Total Geral
       if (curY - 28 < 52) newApbPage(false);
       curPage.drawRectangle({ x: M, y: curY - 24, width: CONTENT_W, height: 24, color: cPrimary });
       curPage.drawText(toWinAnsi('TOTAL GERAL DE ATIVIDADES COMPLEMENTARES'), { x: M + 8, y: curY - 15.5, size: 9.2, font: fontBold, color: cWhite });
@@ -1884,9 +3345,7 @@
 
       updateProgress('Apêndices prontos. Anexando certificados...', 22);
 
-      // ---------------------------------------------------------------------
       // DIVISÓRIAS NUMERADAS + MERGE DOS CERTIFICADOS PDF
-      // ---------------------------------------------------------------------
       for (var i = 0; i < ordered.length; i++) {
         var docItem = ordered[i];
         var docNum = docNumberById[docItem.id];
@@ -1894,7 +3353,6 @@
         var pct = 22 + ((i + 1) / Math.max(1, ordered.length)) * 70;
         updateProgress('Mesclando Documento ' + docNum + '/' + ordered.length + ': ' + docItem.name, pct);
 
-        // Página divisória discreta
         var divPage = merged.addPage([A4_W, A4_H]);
         divPage.drawRectangle({ x: M, y: 390, width: 6, height: 150, color: cPrimary });
         divPage.drawText(toWinAnsi('DOCUMENTO ' + docNum), { x: M + 20, y: 512, size: 22, font: fontBold, color: cPrimary });
