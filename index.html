@@ -2176,6 +2176,83 @@
     } catch (e) {}
   }
 
+  function rotateCanvas(srcCanvas, deg) {
+    var angle = ((deg % 360) + 360) % 360;
+    if (angle === 0) return srcCanvas;
+    var dst = document.createElement('canvas');
+    var swap = (angle === 90 || angle === 270);
+    dst.width = swap ? srcCanvas.height : srcCanvas.width;
+    dst.height = swap ? srcCanvas.width : srcCanvas.height;
+    var ctx = dst.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, dst.width, dst.height);
+    ctx.translate(dst.width / 2, dst.height / 2);
+    ctx.rotate(angle * Math.PI / 180);
+    ctx.drawImage(srcCanvas, -srcCanvas.width / 2, -srcCanvas.height / 2);
+    return dst;
+  }
+
+  function isCanvasLikelySideways(canvas) {
+    try {
+      var w = canvas.width;
+      var h = canvas.height;
+      var ctx = canvas.getContext('2d');
+      var data = ctx.getImageData(0, 0, w, h).data;
+      var step = Math.max(2, Math.floor(Math.max(w, h) / 400));
+      var rows = [];
+      var cols = [];
+      var rCount = Math.ceil(h / step);
+      var cCount = Math.ceil(w / step);
+      for (var ri = 0; ri < rCount; ri++) rows[ri] = 0;
+      for (var ci = 0; ci < cCount; ci++) cols[ci] = 0;
+
+      for (var y = 0, ry = 0; y < h; y += step, ry++) {
+        for (var x = 0, cx = 0; x < w; x += step, cx++) {
+          var idx = (y * w + x) * 4;
+          var gray = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+          if (gray < 185) {
+            rows[ry]++;
+            cols[cx]++;
+          }
+        }
+      }
+
+      function stdNorm(arr, denom) {
+        var n = arr.length || 1;
+        var sum = 0;
+        for (var i = 0; i < n; i++) sum += arr[i] / denom;
+        var mean = sum / n;
+        var v = 0;
+        for (var j = 0; j < n; j++) {
+          var d = (arr[j] / denom) - mean;
+          v += d * d;
+        }
+        return Math.sqrt(v / n);
+      }
+
+      var rStd = stdNorm(rows, cCount || 1);
+      var cStd = stdNorm(cols, rCount || 1);
+      return cStd > (rStd * 1.18);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function scoreOcrAttempt(rawText, confidence) {
+    var txt = String(rawText || '').trim();
+    if (!txt) return { score: 0, good: false };
+    var norm = normalizeText(txt);
+    var tokens = txt.split(/\s+/).filter(Boolean);
+    var realWords = tokens.filter(function (w) { return /^[a-zA-ZÀ-ÿ]{3,}[.,;:!?]?$/.test(w); }).length;
+    var garb = looksGarbled(txt);
+    var kwHits = (norm.match(/\b(certificamos|certificado|declaramos|declaracao|atestamos|atestado|participou|concluiu|curso|palestra|encontro|simposio|congresso|semana|unifal|horas|hemominas|monitoria|estagio|extensao|voluntari[oa]|atividades?)\b/g) || []).length;
+    var conf = typeof confidence === 'number' ? confidence : 0;
+
+    var score = (realWords * 3) + (kwHits * 15) + conf - (garb ? 60 : 0);
+    var good = !garb && realWords >= 10 && (conf >= 55 || kwHits >= 2);
+    return { score: score, good: good };
+  }
+
   async function runOcrOnPdfPages(pdfDoc, fileName, fileIdx, totalFiles, pageNums) {
     if (!window.Tesseract || !pageNums || !pageNums.length) return { map: {}, ocrError: '' };
     var ocrError = '';
@@ -2217,8 +2294,35 @@
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         await page.render({ canvasContext: ctx, viewport: viewport }).promise;
         preprocessCanvasForOcr(canvas);
-        var result = await ocrWorker.recognize(canvas);
-        results[p] = (result && result.data ? result.data.text : '').trim();
+
+        // Detecta orientação deitada (90°/270°) automaticamente antes de rodar o OCR
+        var sideways = isCanvasLikelySideways(canvas);
+        var angles = sideways ? [90, 270, 0, 180] : [0, 90, 270, 180];
+        var bestText = '';
+        var bestScore = -9999;
+
+        for (var ai = 0; ai < angles.length; ai++) {
+          var deg = angles[ai];
+          if (ai > 0) {
+            updateProgress(
+              'OCR (' + (fileIdx + 1) + '/' + totalFiles + ') pág. ' + p + ' (rot. ' + deg + '°): ' + fileName,
+              ((fileIdx + ((k + 1) / (limit + 1))) / totalFiles) * 100
+            );
+          }
+          var testCanvas = rotateCanvas(canvas, deg);
+          var resOcr = await ocrWorker.recognize(testCanvas);
+          var candidateText = (resOcr && resOcr.data ? resOcr.data.text : '').trim();
+          var candidateConf = (resOcr && resOcr.data && typeof resOcr.data.confidence === 'number') ? resOcr.data.confidence : 0;
+          var evalRes = scoreOcrAttempt(candidateText, candidateConf);
+
+          if (evalRes.score > bestScore) {
+            bestScore = evalRes.score;
+            bestText = candidateText;
+          }
+          if (evalRes.good) break;
+        }
+
+        results[p] = bestText;
       } catch (pgErr) {
         console.error('Erro de OCR na pág.', p, fileName, pgErr);
         ocrError = (pgErr && pgErr.message) ? pgErr.message : 'erro durante OCR';
